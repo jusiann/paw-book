@@ -2,4 +2,28 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- ZEMİN VE YÜZEYLER -->
+    <color name="bg">#FAF8F5</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_input">#F2EFEA</color>
+    <color name="line">#E4DFD7</color>
+
+    <!-- METİN -->
+    <color name="ink">#1C1B1F</color>
+    <color name="ink_muted">#5F5B66</color>
+    <color name="ink_hint">#8A8590</color>
+
+    <!-- VURGU RENGİ: uygulamanın üçüncü rengi, değiştirmek için yalnızca bu iki satır yeterli -->
+    <color name="accent">#2F5BFF</color>
+    <color name="accent_soft">#E3E9FF</color>
+    <color name="on_accent">#FFFFFF</color>
+
+    <!-- KART DURUMLARI: yeşil yolunda, sarı yaklaşıyor, kırmızı gecikti -->
+    <color name="status_ok">#23804A</color>
+    <color name="status_ok_soft">#DFF3E6</color>
+    <color name="status_warn">#946200</color>
+    <color name="status_warn_soft">#FBEFCF</color>
+    <color name="status_bad">#B83A2C</color>
+    <color name="status_bad_soft">#FBE1DD</color>
 </resources>

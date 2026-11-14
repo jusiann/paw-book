@@ -1,3 +1,60 @@
 <resources>
-    <string name="app_name">PawBook</string>
+    <string name="app_name" translatable="false">PawBook</string>
+    <string name="app_tagline">Evcil hayvan bakım defteri</string>
+    <string name="cd_logo">PawBook logosu</string>
+    <string name="cd_back">Geri</string>
+
+    <!-- GİRİŞ -->
+    <string name="login_title">Tekrar hoş geldin</string>
+    <string name="login_subtitle">Hayvanlarının bakımını takip etmek için giriş yap.</string>
+    <string name="login_no_account">Hesabın yok mu?</string>
+    <string name="btn_login">Giriş yap</string>
+
+    <!-- KAYIT -->
+    <string name="register_title">Hesabını oluştur</string>
+    <string name="register_subtitle">Hayvanlarını tek yerden takip et.</string>
+    <string name="register_has_account">Zaten hesabın var mı?</string>
+    <string name="register_success">Hesabın oluşturuldu, giriş yapabilirsin.</string>
+    <string name="btn_register">Kayıt ol</string>
+
+    <!-- FORM ALANLARI -->
+    <string name="hint_name">Ad</string>
+    <string name="hint_email">E-posta</string>
+    <string name="hint_password">Şifre</string>
+    <string name="hint_password_confirm">Şifre tekrarı</string>
+
+    <!-- DOĞRULAMA HATALARI -->
+    <string name="err_name_empty">Adını yaz</string>
+    <string name="err_email_empty">E-posta boş olamaz</string>
+    <string name="err_email_invalid">Geçerli bir e-posta yaz</string>
+    <string name="err_password_empty">Şifre boş olamaz</string>
+    <string name="err_password_short">Şifre en az 6 karakter olmalı</string>
+    <string name="err_password_mismatch">Şifreler eşleşmiyor</string>
+
+    <!-- SUNUCU HATALARI -->
+    <string name="err_network">İnternet bağlantısı yok. Bağlantını kontrol edip tekrar dene.</string>
+    <string name="err_timeout">Sunucu yanıt vermedi, biraz sonra tekrar dene.</string>
+    <string name="err_invalid_credentials">E-posta veya şifre hatalı.</string>
+    <string name="err_user_exists">Bu e-posta ile kayıtlı bir hesap var.</string>
+    <string name="err_weak_password">Şifre çok zayıf, daha uzun bir şifre seç.</string>
+    <string name="err_email_not_confirmed">E-posta adresin henüz onaylanmamış.</string>
+    <string name="err_rate_limit">Çok fazla deneme yapıldı, biraz bekleyip tekrar dene.</string>
+    <string name="err_session_expired">Oturumun sona erdi, tekrar giriş yap.</string>
+    <string name="err_unknown">Bir hata oluştu, tekrar dene.</string>
+
+    <!-- ANA EKRAN (Sprint 2'de dolacak) -->
+    <string name="home_hello">Merhaba</string>
+    <string name="home_empty_title">Henüz hayvan yok</string>
+    <string name="home_empty_body">Hayvanlarını eklediğinde kartları burada görünecek. Bu bölüm bir sonraki sprintte geliyor.</string>
+
+    <!-- ÇIKIŞ -->
+    <string name="btn_logout">Çıkış yap</string>
+    <string name="logout_title">Çıkış yapılsın mı?</string>
+    <string name="logout_message">Tekrar girmek için e-posta ve şifren gerekecek.</string>
+    <string name="logout_done">Çıkış yapıldı</string>
+    <string name="dialog_cancel">Vazgeç</string>
+
+    <!-- DİL: butonda geçerli dil görünür, basınca diğerine geçilir -->
+    <string name="language_code">TR</string>
+    <string name="cd_language">Dili İngilizce yap</string>
 </resources>

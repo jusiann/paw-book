@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PawBook logosu (uygulama içi). Köpek yüzü arka plan renginde çizilir, açık zeminde kullanılır.
+     Kaynak: paw-book/brand/logo.svg -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <path android:fillColor="@color/ink" android:pathData="M46,12H54A5,5 0,0 1,59,17V83A5,5 0,0 1,54,88H46A5,5 0,0 1,41,83V17A5,5 0,0 1,46,12ZM17,41H83A5,5 0,0 1,88,46V54A5,5 0,0 1,83,59H17A5,5 0,0 1,12,54V46A5,5 0,0 1,17,41ZM61.5,50A11.5,11.5 0,1 1,38.5,50A11.5,11.5 0,1 1,61.5,50Z" />
+    <path android:strokeColor="@color/ink" android:strokeWidth="3.2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M31.9,15L31.9,31.9L15,31.9M31.9,85L31.9,68.1L15,68.1M68.1,15L68.1,31.9L85,31.9M68.1,85L68.1,68.1L85,68.1" />
+    <path android:fillColor="@color/bg" android:pathData="M45.34,49.04A2.38,4.88 22,1 1,40.93,47.26A2.38,4.88 22,1 1,45.34,49.04ZM59.07,47.26A2.38,4.88 -22,1 1,54.66,49.04A2.38,4.88 -22,1 1,59.07,47.26ZM55.68,50.33A5.68,6.07 0,1 1,44.32,50.33A5.68,6.07 0,1 1,55.68,50.33Z" />
+    <path android:fillColor="@color/ink" android:pathData="M48.51,49.47A0.89,0.89 0,1 1,46.73,49.47A0.89,0.89 0,1 1,48.51,49.47ZM53.27,49.47A0.89,0.89 0,1 1,51.49,49.47A0.89,0.89 0,1 1,53.27,49.47ZM51.52,53.04A1.52,1.12 0,1 1,48.48,53.04A1.52,1.12 0,1 1,51.52,53.04Z" />
+</vector>

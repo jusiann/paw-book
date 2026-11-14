@@ -1,9 +1,173 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.PawBook" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+    <!-- UYGULAMA TEMASI: şimdilik yalnızca açık tema, koyu tema Sprint 6'da vakit kalırsa -->
+    <style name="Base.Theme.PawBook" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/accent</item>
+        <item name="colorOnPrimary">@color/on_accent</item>
+        <item name="colorPrimaryContainer">@color/accent_soft</item>
+        <item name="colorOnPrimaryContainer">@color/ink</item>
+        <item name="colorSecondary">@color/ink</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/ink</item>
+        <item name="colorOnSurfaceVariant">@color/ink_muted</item>
+        <item name="colorOutline">@color/line</item>
+        <item name="colorError">@color/status_bad</item>
+        <item name="android:colorBackground">@color/bg</item>
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+        <item name="materialButtonStyle">@style/Widget.PawBook.Button</item>
+        <item name="textInputStyle">@style/Widget.PawBook.TextInputLayout</item>
+        <!-- Ekran geçişlerinde logo ve ad bir ekrandan diğerine kayar -->
+        <item name="android:windowActivityTransitions">true</item>
     </style>
 
     <style name="Theme.PawBook" parent="Base.Theme.PawBook" />
+
+    <!-- BUTONLAR: ana buton koyu, ikincil buton çerçeveli, simge butonu yuvarlak -->
+    <style name="Widget.PawBook.Button" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/ink</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:fontFamily">@font/hanken_grotesk_semibold</item>
+        <item name="fontFamily">@font/hanken_grotesk_semibold</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="cornerRadius">@dimen/radius_button</item>
+        <item name="iconTint">@color/white</item>
+        <item name="iconGravity">textEnd</item>
+        <item name="iconPadding">@dimen/space_s</item>
+    </style>
+
+    <style name="Widget.PawBook.Button.Secondary" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:fontFamily">@font/hanken_grotesk_semibold</item>
+        <item name="fontFamily">@font/hanken_grotesk_semibold</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="cornerRadius">@dimen/radius_button</item>
+        <item name="strokeColor">@color/line</item>
+    </style>
+
+    <style name="Widget.PawBook.IconButton" parent="Widget.Material3.Button.IconButton.Outlined">
+        <item name="iconTint">@color/ink</item>
+        <item name="strokeColor">@color/line</item>
+        <item name="android:minWidth">@dimen/icon_button_size</item>
+        <item name="android:minHeight">@dimen/icon_button_size</item>
+    </style>
+
+    <!-- DİL BUTONU: çerçevesiz, küre simgeli; basınca TR / EN arasında geçer -->
+    <style name="Widget.PawBook.LanguageButton" parent="Widget.Material3.Button.TextButton.Icon">
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:fontFamily">@font/hanken_grotesk_semibold</item>
+        <item name="fontFamily">@font/hanken_grotesk_semibold</item>
+        <item name="android:minHeight">40dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="iconSize">18dp</item>
+        <item name="iconPadding">6dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconTint">@color/ink</item>
+        <item name="rippleColor">@color/line</item>
+    </style>
+
+    <!-- ONAY PENCERESİ (MODAL): yuvarlak beyaz kart, hafif karartma, büyüyerek açılır -->
+    <style name="ThemeOverlay.PawBook.Dialog" parent="ThemeOverlay.Material3.Dialog.Alert">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimAmount">0.45</item>
+        <item name="android:windowAnimationStyle">@style/Animation.PawBook.Dialog</item>
+    </style>
+
+    <style name="Animation.PawBook.Dialog" parent="">
+        <item name="android:windowEnterAnimation">@anim/dialog_enter</item>
+        <item name="android:windowExitAnimation">@anim/dialog_exit</item>
+    </style>
+
+    <!-- GİRİŞ ALANLARI: kenarlıksız, dolgulu, yuvarlak köşe, solda simge -->
+    <style name="Widget.PawBook.TextInputLayout" parent="Widget.Material3.TextInputLayout.FilledBox">
+        <item name="boxBackgroundColor">@color/surface_input</item>
+        <item name="boxStrokeWidth">0dp</item>
+        <item name="boxStrokeWidthFocused">0dp</item>
+        <item name="hintTextColor">@color/accent</item>
+        <item name="startIconTint">@color/ink_muted</item>
+        <item name="endIconTint">@color/ink_muted</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.PawBook.Input</item>
+    </style>
+
+    <style name="ShapeAppearance.PawBook.Input" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/radius_input</item>
+    </style>
+
+    <!-- YAZI STİLLERİ: başlıklar Hanken Grotesk, gövde sistem yazı tipi -->
+    <style name="TextAppearance.PawBook.Display" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">34sp</item>
+        <item name="android:fontFamily">@font/hanken_grotesk_bold</item>
+        <item name="fontFamily">@font/hanken_grotesk_bold</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:lineSpacingMultiplier">0.95</item>
+    </style>
+
+    <!-- Onay penceresi başlığı: ortalı, büyük -->
+    <style name="TextAppearance.PawBook.DialogTitle" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">26sp</item>
+        <item name="android:fontFamily">@font/hanken_grotesk_bold</item>
+        <item name="fontFamily">@font/hanken_grotesk_bold</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:lineSpacingMultiplier">0.95</item>
+    </style>
+
+    <style name="TextAppearance.PawBook.Headline" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:fontFamily">@font/hanken_grotesk_bold</item>
+        <item name="fontFamily">@font/hanken_grotesk_bold</item>
+        <item name="android:letterSpacing">-0.01</item>
+    </style>
+
+    <!-- Açılış ve giriş ekranlarındaki büyük ad: iki ekranda aynı boyda olmalı, geçişte kayar -->
+    <style name="TextAppearance.PawBook.WordmarkLarge" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">30sp</item>
+        <item name="android:fontFamily">@font/hanken_grotesk_bold</item>
+        <item name="fontFamily">@font/hanken_grotesk_bold</item>
+        <item name="android:letterSpacing">-0.02</item>
+    </style>
+
+    <style name="TextAppearance.PawBook.Wordmark" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:fontFamily">@font/hanken_grotesk_bold</item>
+        <item name="fontFamily">@font/hanken_grotesk_bold</item>
+        <item name="android:letterSpacing">-0.01</item>
+    </style>
+
+    <style name="TextAppearance.PawBook.Body" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textColor">@color/ink_muted</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:lineSpacingMultiplier">1.15</item>
+    </style>
+
+    <style name="TextAppearance.PawBook.Caption" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textColor">@color/ink_muted</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="TextAppearance.PawBook.Link" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:textColor">@color/accent</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:fontFamily">@font/hanken_grotesk_semibold</item>
+        <item name="fontFamily">@font/hanken_grotesk_semibold</item>
+    </style>
 </resources>

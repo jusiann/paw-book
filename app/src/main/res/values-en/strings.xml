@@ -1,0 +1,60 @@
+<resources>
+    <!-- İngilizce metinler. Varsayılan dil Türkçe (values/strings.xml), anahtarlar aynı olmalı. -->
+    <string name="app_tagline">Pet care journal</string>
+    <string name="cd_logo">PawBook logo</string>
+    <string name="cd_back">Back</string>
+
+    <!-- LOGIN -->
+    <string name="login_title">Welcome back</string>
+    <string name="login_subtitle">Sign in to keep track of your pets\' care.</string>
+    <string name="login_no_account">Don\'t have an account?</string>
+    <string name="btn_login">Sign in</string>
+
+    <!-- REGISTER -->
+    <string name="register_title">Create your account</string>
+    <string name="register_subtitle">Keep track of all your pets in one place.</string>
+    <string name="register_has_account">Already have an account?</string>
+    <string name="register_success">Your account is ready, you can sign in now.</string>
+    <string name="btn_register">Sign up</string>
+
+    <!-- FORM FIELDS -->
+    <string name="hint_name">Name</string>
+    <string name="hint_email">Email</string>
+    <string name="hint_password">Password</string>
+    <string name="hint_password_confirm">Confirm password</string>
+
+    <!-- VALIDATION ERRORS -->
+    <string name="err_name_empty">Enter your name</string>
+    <string name="err_email_empty">Email can\'t be empty</string>
+    <string name="err_email_invalid">Enter a valid email</string>
+    <string name="err_password_empty">Password can\'t be empty</string>
+    <string name="err_password_short">Password must be at least 6 characters</string>
+    <string name="err_password_mismatch">Passwords don\'t match</string>
+
+    <!-- SERVER ERRORS -->
+    <string name="err_network">No internet connection. Check your connection and try again.</string>
+    <string name="err_timeout">The server didn\'t respond, try again in a moment.</string>
+    <string name="err_invalid_credentials">Wrong email or password.</string>
+    <string name="err_user_exists">An account with this email already exists.</string>
+    <string name="err_weak_password">This password is too weak, choose a longer one.</string>
+    <string name="err_email_not_confirmed">Your email address isn\'t confirmed yet.</string>
+    <string name="err_rate_limit">Too many attempts, wait a bit and try again.</string>
+    <string name="err_session_expired">Your session has expired, sign in again.</string>
+    <string name="err_unknown">Something went wrong, try again.</string>
+
+    <!-- HOME -->
+    <string name="home_hello">Hello</string>
+    <string name="home_empty_title">No pets yet</string>
+    <string name="home_empty_body">Your pets\' cards will show up here once you add them. This part arrives in the next sprint.</string>
+
+    <!-- SIGN OUT -->
+    <string name="btn_logout">Sign out</string>
+    <string name="logout_title">Sign out?</string>
+    <string name="logout_message">You\'ll need your email and password to sign in again.</string>
+    <string name="logout_done">Signed out</string>
+    <string name="dialog_cancel">Cancel</string>
+
+    <!-- LANGUAGE -->
+    <string name="language_code">EN</string>
+    <string name="cd_language">Switch language to Turkish</string>
+</resources>
