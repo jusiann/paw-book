@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hayvan formunda tek tür kartı: simge ve tür adı. Kartlar koddan türlere göre eklenir. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_weight="1"
+    android:background="@drawable/bg_species_option"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="@drawable/ripple_option"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingTop="12dp"
+    android:paddingBottom="10dp">
+
+    <ImageView
+        android:id="@+id/ivSpeciesIcon"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:contentDescription="@null"
+        app:tint="@color/species_option_content"
+        tools:src="@drawable/ic_species_dog" />
+
+    <TextView
+        android:id="@+id/tvSpeciesName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:maxLines="1"
+        android:textColor="@color/species_option_content"
+        android:textSize="13sp"
+        android:fontFamily="@font/hanken_grotesk_semibold"
+        tools:text="Köpek" />
+</LinearLayout>

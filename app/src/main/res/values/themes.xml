@@ -54,15 +54,8 @@
         <item name="strokeColor">@color/line</item>
     </style>
 
-    <style name="Widget.PawBook.IconButton" parent="Widget.Material3.Button.IconButton.Outlined">
-        <item name="iconTint">@color/ink</item>
-        <item name="strokeColor">@color/line</item>
-        <item name="android:minWidth">@dimen/icon_button_size</item>
-        <item name="android:minHeight">@dimen/icon_button_size</item>
-    </style>
-
-    <!-- Çerçevesiz simge butonu (üst çubuk) -->
-    <style name="Widget.PawBook.IconButton.Plain" parent="Widget.Material3.Button.IconButton">
+    <!-- Simge butonu: çerçevesiz ve zeminsiz (simgelerin arkasına kare/yuvarlak zemin konmaz) -->
+    <style name="Widget.PawBook.IconButton" parent="Widget.Material3.Button.IconButton">
         <item name="iconTint">@color/ink</item>
         <item name="android:minWidth">@dimen/icon_button_size</item>
         <item name="android:minHeight">@dimen/icon_button_size</item>

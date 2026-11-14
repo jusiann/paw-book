@@ -1,17 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tür simgesi: kuş -->
+<!-- Tür simgesi: kuş (yandan, tam gövde). Kaynak: paw-book/brand/tools/species.py -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <path
-        android:pathData="M12,5.5c-4.2,0 -6.8,3 -6.8,7c0,4.2 2.8,7 6.8,7s6.8,-2.8 6.8,-7c0,-4 -2.6,-7 -6.8,-7zM12,5.5c0,-1.6 0.9,-2.6 2,-2.9M10.6,13h2.8L12,15zM5.2,13c-1.5,0.5 -2,2 -1.5,3.5M18.8,13c1.5,0.5 2,2 1.5,3.5M10,19.5V21M14,19.5V21"
-        android:strokeWidth="1.6"
-        android:strokeColor="#FF000000"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
-    <path
-        android:fillColor="#FF000000"
-        android:pathData="M8.9,11a0.7,0.7 0,1 0,1.4,0a0.7,0.7 0,1 0,-1.4,0zM13.7,11a0.7,0.7 0,1 0,1.4,0a0.7,0.7 0,1 0,-1.4,0z" />
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <group
+        android:scaleX="1.1634"
+        android:scaleY="1.1634"
+        android:translateX="-6.773"
+        android:translateY="-1.886">
+        <path
+            android:pathData="M30.6,13.2C33,9.5 38.5,9.5 40.2,13.6L44.5,15.6L39.9,17.3C39,19 38,20 37.6,21C37.4,26 33,29.8 27,29.8C22.5,29.8 18.5,27.5 16.5,24.8L8.6,21.6L8.4,18.2L16.2,20.6C19,18.6 22,17.6 25,16.8C27.5,16 29.5,15 30.6,13.2Z"
+            android:strokeWidth="1.72"
+            android:strokeColor="#FF000000"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M20,21.6C24,25.8 29.6,26.2 32.6,22.6"
+            android:strokeWidth="1.72"
+            android:strokeColor="#FF000000"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M26,29.8L25,35M30,29.3L30,35"
+            android:strokeWidth="1.72"
+            android:strokeColor="#FF000000"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M18,35H40"
+            android:strokeWidth="1.72"
+            android:strokeColor="#FF000000"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:fillColor="#FF000000"
+            android:pathData="M36.14,13.8a0.86,0.86 0,1 1,1.72,0a0.86,0.86 0,1 1,-1.72,0Z" />
+    </group>
 </vector>

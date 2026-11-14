@@ -6,7 +6,6 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg"
     android:fillViewport="true"
     tools:context=".view.PetDetailActivity">
 
@@ -27,21 +26,14 @@
             app:icon="@drawable/ic_arrow_back" />
 
         <!-- BAŞLIK: tür simgesi, ad -->
-        <FrameLayout
-            android:layout_width="88dp"
-            android:layout_height="88dp"
+        <ImageView
+            android:id="@+id/ivSpecies"
+            android:layout_width="136dp"
+            android:layout_height="136dp"
             android:layout_gravity="center_horizontal"
-            android:background="@drawable/bg_tile">
-
-            <ImageView
-                android:id="@+id/ivSpecies"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:layout_gravity="center"
-                android:contentDescription="@null"
-                app:tint="@color/ink"
-                tools:src="@drawable/ic_species_cat" />
-        </FrameLayout>
+            android:contentDescription="@null"
+            app:tint="@color/ink"
+            tools:src="@drawable/ic_species_cat" />
 
         <TextView
             android:id="@+id/tvName"

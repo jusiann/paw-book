@@ -6,7 +6,6 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg"
     tools:context=".view.HomeActivity">
 
     <LinearLayout
@@ -22,7 +21,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnToggleView"
-                style="@style/Widget.PawBook.IconButton.Plain"
+                style="@style/Widget.PawBook.IconButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="start|center_vertical"
@@ -38,7 +37,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnLogout"
-                style="@style/Widget.PawBook.IconButton.Plain"
+                style="@style/Widget.PawBook.IconButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="end|center_vertical"

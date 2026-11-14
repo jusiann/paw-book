@@ -1,17 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tür simgesi: tavşan -->
+<!-- Tür simgesi: tavşan (yandan, tam gövde). Kaynak: paw-book/brand/tools/species.py -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <path
-        android:pathData="M9.5,8.5C8.3,4.5 8.6,2.5 10,2.5c1.5,0 2,2.5 1.6,6M14.5,8.5c1.2,-4 0.9,-6 -0.5,-6c-1.5,0 -2,2.5 -1.6,6M7,14c0,-3 2.2,-5.5 5,-5.5s5,2.5 5,5.5s-2.2,5.5 -5,5.5S7,17 7,14zM11.2,15.2h1.6l-0.8,1zM12,16.2v0.8M10.7,17.5c0.8,0.6 1.8,0.6 2.6,0"
-        android:strokeWidth="1.6"
-        android:strokeColor="#FF000000"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
-    <path
-        android:fillColor="#FF000000"
-        android:pathData="M9.1,13a0.7,0.7 0,1 0,1.4,0a0.7,0.7 0,1 0,-1.4,0zM13.5,13a0.7,0.7 0,1 0,1.4,0a0.7,0.7 0,1 0,-1.4,0z" />
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <group
+        android:scaleX="1.2281"
+        android:scaleY="1.2281"
+        android:translateX="-8.544"
+        android:translateY="-0.561">
+        <path
+            android:pathData="M13,22.5C17,19 24,17 30,16.6L32.6,15.4L32.6,13.6C32.4,9.6 33,6.4 34.4,4C36.2,6 36.8,9.4 36.4,12.4C39.6,12.4 42.6,14.6 43.6,17.2C43.4,18.8 41.6,19.6 39,19.4L38.4,22C38.2,23.6 37.8,25 37.4,26L38,36C36.6,36 35.4,35.2 35,34L35,28.6L26.6,29L26.8,31L30.6,34.2C31.4,34.8 31.2,36 30.2,36H20.4L18.2,32.8C16.4,30.8 14.6,28.4 13.6,26.2L12.2,26.2C9.8,26 9.4,22.8 11.6,22.6Z"
+            android:strokeWidth="1.63"
+            android:strokeColor="#FF000000"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M22.4,24.6C24.6,26.4 25.6,28.6 25.4,31"
+            android:strokeWidth="1.63"
+            android:strokeColor="#FF000000"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:fillColor="#FF000000"
+            android:pathData="M38.63,15.6a0.77,0.77 0,1 1,1.55,0a0.77,0.77 0,1 1,-1.55,0Z" />
+    </group>
 </vector>

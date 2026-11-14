@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tema ikonları (Android 13+) için tek renkli logo: yüz detayı olmadan artı ve çizgiler -->
+<!-- Tema ikonları (Android 13+) için tek renkli logo -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <group
-        android:scaleX="0.56"
-        android:scaleY="0.56"
-        android:translateX="26"
-        android:translateY="26">
-        <path android:fillColor="#FF000000" android:pathData="M46,12H54A5,5 0,0 1,59,17V83A5,5 0,0 1,54,88H46A5,5 0,0 1,41,83V17A5,5 0,0 1,46,12ZM17,41H83A5,5 0,0 1,88,46V54A5,5 0,0 1,83,59H17A5,5 0,0 1,12,54V46A5,5 0,0 1,17,41ZM61.5,50A11.5,11.5 0,1 1,38.5,50A11.5,11.5 0,1 1,61.5,50Z" />
+        android:scaleX="0.68"
+        android:scaleY="0.68"
+        android:translateX="20"
+        android:translateY="20">
+        <path android:fillColor="#FF000000" android:pathData="M46,12H54A5,5 0,0 1,59,17V83A5,5 0,0 1,54,88H46A5,5 0,0 1,41,83V17A5,5 0,0 1,46,12ZM17,41H83A5,5 0,0 1,88,46V54A5,5 0,0 1,83,59H17A5,5 0,0 1,12,54V46A5,5 0,0 1,17,41ZM66,50A16,16 0,1 1,34,50A16,16 0,1 1,66,50Z" />
         <path android:strokeColor="#FF000000" android:strokeWidth="3.2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M31.9,15L31.9,31.9L15,31.9M31.9,85L31.9,68.1L15,68.1M68.1,15L68.1,31.9L85,31.9M68.1,85L68.1,68.1L85,68.1" />
     </group>
 </vector>

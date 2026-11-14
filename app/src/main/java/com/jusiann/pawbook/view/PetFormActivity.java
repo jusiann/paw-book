@@ -2,10 +2,11 @@ package com.jusiann.pawbook.view;
 
 import android.app.DatePickerDialog;
 import android.os.Bundle;
+import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.ArrayAdapter;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
-import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -37,6 +38,7 @@ public class PetFormActivity extends AppCompatActivity {
     public static final String EXTRA_PET_ID = "petId";
 
     private static final String STATE_BIRTH_DATE = "birthDate";
+    private static final String STATE_SPECIES = "species";
 
     private TextInputLayout tilName;
     private TextInputLayout tilBirthDate;
@@ -46,7 +48,7 @@ public class PetFormActivity extends AppCompatActivity {
     private TextInputEditText etBirthDate;
     private TextInputEditText etWeight;
     private TextInputEditText etNote;
-    private Spinner spSpecies;
+    private LinearLayout speciesOptions;
     private MaterialButton btnSave;
     private MaterialButton btnBack;
     private ProgressBar pbLoading;
@@ -56,6 +58,7 @@ public class PetFormActivity extends AppCompatActivity {
     private long petId;
     // yyyy-MM-dd, seçilmediyse null. Alanda yerelleştirilmiş hali görünür, asıl değer burada tutulur
     private String birthDate;
+    private Species species = Species.DOG;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -79,7 +82,7 @@ public class PetFormActivity extends AppCompatActivity {
         etBirthDate = findViewById(R.id.etBirthDate);
         etWeight = findViewById(R.id.etWeight);
         etNote = findViewById(R.id.etNote);
-        spSpecies = findViewById(R.id.spSpecies);
+        speciesOptions = findViewById(R.id.speciesOptions);
         btnSave = findViewById(R.id.btnSave);
         btnBack = findViewById(R.id.btnBack);
         pbLoading = findViewById(R.id.pbLoading);
@@ -87,12 +90,7 @@ public class PetFormActivity extends AppCompatActivity {
         TextView tvTitle = findViewById(R.id.tvTitle);
         tvTitle.setText(petId == 0 ? R.string.pet_add : R.string.pet_edit);
 
-        // TÜR SPINNER'I
-        Species[] speciesList = Species.values();
-        String[] labels = new String[speciesList.length];
-        for (int i = 0; i < speciesList.length; i++)
-            labels[i] = getString(speciesList[i].getLabelRes());
-        spSpecies.setAdapter(new ArrayAdapter<>(this, R.layout.item_spinner, labels));
+        buildSpeciesOptions();
 
         // Doğum tarihi alanı da metin değişince (tarih seçilince) hatasını temizler
         Forms.clearErrorOnInput(tilName, tilBirthDate, tilWeight);
@@ -101,17 +99,19 @@ public class PetFormActivity extends AppCompatActivity {
         etBirthDate.setOnClickListener(e -> pickBirthDate());
         tilBirthDate.setEndIconOnClickListener(e -> pickBirthDate());
 
-        if (savedInstanceState != null)
+        if (savedInstanceState != null) {
             setBirthDate(savedInstanceState.getString(STATE_BIRTH_DATE));
-        else if (petId != 0)
+            selectSpecies(Species.valueOf(savedInstanceState.getString(STATE_SPECIES)));
+        } else if (petId != 0)
             petController.getPet(petId, this::fill);
     }
 
-    // Ekran döndürülünce yazı alanları kendiliğinden korunur, seçilen tarih ayrıca kaydedilir
+    // Ekran döndürülünce yazı alanları kendiliğinden korunur, seçilen tarih ve tür ayrıca kaydedilir
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putString(STATE_BIRTH_DATE, birthDate);
+        outState.putString(STATE_SPECIES, species.name());
     }
 
     // DÜZENLEME: alanları mevcut hayvanla doldur
@@ -121,11 +121,36 @@ public class PetFormActivity extends AppCompatActivity {
             return;
         }
         etName.setText(pet.getName());
-        spSpecies.setSelection(pet.getSpecies().ordinal());
+        selectSpecies(pet.getSpecies());
         etBreed.setText(pet.getBreed());
         setBirthDate(pet.getBirthDate());
         etWeight.setText(Forms.formatDecimal(pet.getWeight()));
         etNote.setText(pet.getNote());
+    }
+
+    // TÜR KARTLARI
+    /** Her tür için simgeli bir kart ekler. Kartlar eşit genişlikte yan yana durur. */
+    private void buildSpeciesOptions() {
+        LayoutInflater inflater = LayoutInflater.from(this);
+        int gap = getResources().getDimensionPixelSize(R.dimen.space_s);
+        for (Species option : Species.values()) {
+            View card = inflater.inflate(R.layout.item_species_option, speciesOptions, false);
+            ImageView ivIcon = card.findViewById(R.id.ivSpeciesIcon);
+            TextView tvName = card.findViewById(R.id.tvSpeciesName);
+            ivIcon.setImageResource(option.getIconRes());
+            tvName.setText(option.getLabelRes());
+            if (option.ordinal() > 0)
+                ((LinearLayout.LayoutParams) card.getLayoutParams()).setMarginStart(gap);
+            card.setOnClickListener(e -> selectSpecies(option));
+            speciesOptions.addView(card);
+        }
+        selectSpecies(species);
+    }
+
+    private void selectSpecies(Species selected) {
+        species = selected;
+        for (int i = 0; i < speciesOptions.getChildCount(); i++)
+            speciesOptions.getChildAt(i).setSelected(i == selected.ordinal());
     }
 
     // DOĞUM TARİHİ
@@ -155,7 +180,7 @@ public class PetFormActivity extends AppCompatActivity {
         if (!valid)
             return;
 
-        Pet pet = new Pet(petId, name, Species.values()[spSpecies.getSelectedItemPosition()],
+        Pet pet = new Pet(petId, name, species,
                 Forms.text(etBreed), birthDate, Forms.parseDecimal(weight), Forms.text(etNote));
 
         Forms.hideKeyboard(btnSave);

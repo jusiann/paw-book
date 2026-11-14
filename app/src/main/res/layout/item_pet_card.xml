@@ -9,24 +9,17 @@
     android:background="@drawable/bg_card"
     android:clickable="true"
     android:focusable="true"
-    android:foreground="?attr/selectableItemBackground"
+    android:foreground="@drawable/ripple_card"
     android:orientation="vertical"
     android:padding="@dimen/space_m">
 
-    <FrameLayout
-        android:layout_width="52dp"
-        android:layout_height="52dp"
-        android:background="@drawable/bg_tile">
-
-        <ImageView
-            android:id="@+id/ivSpecies"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
-            android:layout_gravity="center"
-            android:contentDescription="@null"
-            app:tint="@color/ink"
-            tools:src="@drawable/ic_species_cat" />
-    </FrameLayout>
+    <ImageView
+        android:id="@+id/ivSpecies"
+        android:layout_width="72dp"
+        android:layout_height="72dp"
+        android:contentDescription="@null"
+        app:tint="@color/ink"
+        tools:src="@drawable/ic_species_cat" />
 
     <TextView
         android:id="@+id/tvPetName"
