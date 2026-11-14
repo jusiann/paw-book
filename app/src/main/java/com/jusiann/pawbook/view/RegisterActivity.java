@@ -79,6 +79,7 @@ public class RegisterActivity extends AppCompatActivity {
         if (savedInstanceState == null)
             Transitions.revealUp(findViewById(R.id.formContainer), findViewById(R.id.footer));
 
+        Forms.clearErrorOnInput(tilName, tilEmail, tilPassword, tilPasswordConfirm);
         btnRegister.setOnClickListener(e -> register());
         // Geri dönüşte logo ve ad giriş ekranına kayarak döner
         tvGoLogin.setOnClickListener(e -> supportFinishAfterTransition());

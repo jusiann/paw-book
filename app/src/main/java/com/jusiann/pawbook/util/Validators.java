@@ -49,4 +49,28 @@ public final class Validators {
             return R.string.err_password_mismatch;
         return null;
     }
+
+    // HAYVAN FORMU
+    public static Integer validatePetName(String name) {
+        if (name.isEmpty())
+            return R.string.err_pet_name_empty;
+        return null;
+    }
+
+    /** birthDate yyyy-MM-dd biçiminde ya da seçilmediyse null. */
+    public static Integer validateBirthDate(String birthDate) {
+        if (birthDate == null)
+            return R.string.err_birth_date_empty;
+        if (Dates.isFuture(birthDate))
+            return R.string.err_birth_date_future;
+        return null;
+    }
+
+    public static Integer validateWeight(String weight) {
+        if (weight.isEmpty())
+            return R.string.err_weight_empty;
+        if (Forms.parseDecimal(weight) <= 0)
+            return R.string.err_weight_invalid;
+        return null;
+    }
 }

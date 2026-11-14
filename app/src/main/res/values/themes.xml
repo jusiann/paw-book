@@ -61,6 +61,13 @@
         <item name="android:minHeight">@dimen/icon_button_size</item>
     </style>
 
+    <!-- Çerçevesiz simge butonu (üst çubuk) -->
+    <style name="Widget.PawBook.IconButton.Plain" parent="Widget.Material3.Button.IconButton">
+        <item name="iconTint">@color/ink</item>
+        <item name="android:minWidth">@dimen/icon_button_size</item>
+        <item name="android:minHeight">@dimen/icon_button_size</item>
+    </style>
+
     <!-- DİL BUTONU: çerçevesiz, küre simgeli; basınca TR / EN arasında geçer -->
     <style name="Widget.PawBook.LanguageButton" parent="Widget.Material3.Button.TextButton.Icon">
         <item name="android:textColor">@color/ink</item>
@@ -151,6 +158,21 @@
         <item name="android:fontFamily">@font/hanken_grotesk_bold</item>
         <item name="fontFamily">@font/hanken_grotesk_bold</item>
         <item name="android:letterSpacing">-0.01</item>
+    </style>
+
+    <!-- Kart başlığı ve bilgi değeri -->
+    <style name="TextAppearance.PawBook.Title" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:fontFamily">@font/hanken_grotesk_semibold</item>
+        <item name="fontFamily">@font/hanken_grotesk_semibold</item>
+    </style>
+
+    <style name="TextAppearance.PawBook.Value" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:fontFamily">@font/hanken_grotesk_semibold</item>
+        <item name="fontFamily">@font/hanken_grotesk_semibold</item>
     </style>
 
     <style name="TextAppearance.PawBook.Body" parent="TextAppearance.Material3.BodyLarge">

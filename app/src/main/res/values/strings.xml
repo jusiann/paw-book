@@ -42,10 +42,57 @@
     <string name="err_session_expired">Oturumun sona erdi, tekrar giriş yap.</string>
     <string name="err_unknown">Bir hata oluştu, tekrar dene.</string>
 
-    <!-- ANA EKRAN (Sprint 2'de dolacak) -->
-    <string name="home_hello">Merhaba</string>
+    <!-- ANA EKRAN -->
+    <string name="home_greeting">Merhaba, %1$s</string>
+    <plurals name="home_pet_count">
+        <item quantity="one">%d hayvan</item>
+        <item quantity="other">%d hayvan</item>
+    </plurals>
     <string name="home_empty_title">Henüz hayvan yok</string>
-    <string name="home_empty_body">Hayvanlarını eklediğinde kartları burada görünecek. Bu bölüm bir sonraki sprintte geliyor.</string>
+    <string name="home_empty_body">İlk hayvanını ekle, bakımını buradan takip et.</string>
+    <string name="cd_toggle_view">Kart ve liste görünümü arasında geç</string>
+
+    <!-- TÜRLER -->
+    <string name="species_dog">Köpek</string>
+    <string name="species_cat">Kedi</string>
+    <string name="species_bird">Kuş</string>
+    <string name="species_rabbit">Tavşan</string>
+    <string name="species_fish">Balık</string>
+
+    <!-- HAYVAN -->
+    <string name="pet_add">Hayvan ekle</string>
+    <string name="pet_edit">Hayvanı düzenle</string>
+    <!-- Kart alt satırı: tür ve yaş -->
+    <string name="pet_summary">%1$s · %2$s</string>
+    <string name="pet_weight_value">%1$s kg</string>
+    <string name="pet_no_breed">Belirtilmedi</string>
+    <string name="pet_label_species">Tür</string>
+    <string name="pet_label_breed">Cins</string>
+    <string name="pet_label_birth_date">Doğum tarihi</string>
+    <string name="pet_label_age">Yaş</string>
+    <string name="pet_label_weight">Kilo</string>
+    <string name="age_years">%1$d yaş</string>
+    <string name="age_months">%1$d aylık</string>
+    <string name="pet_saved">Kaydedildi</string>
+    <string name="pet_deleted">Hayvan silindi</string>
+    <string name="pet_delete_title">Hayvan silinsin mi?</string>
+    <string name="pet_delete_message">Bu hayvanın tüm kayıtları silinir. Bu işlem geri alınamaz.</string>
+
+    <!-- HAYVAN FORMU -->
+    <string name="hint_pet_name">Ad</string>
+    <string name="hint_species">Tür</string>
+    <string name="hint_breed">Cins (isteğe bağlı)</string>
+    <string name="hint_birth_date">Doğum tarihi</string>
+    <string name="hint_weight">Kilo</string>
+    <string name="hint_note">Not</string>
+    <string name="btn_save">Kaydet</string>
+    <string name="btn_edit">Düzenle</string>
+    <string name="btn_delete">Sil</string>
+    <string name="err_pet_name_empty">Hayvanın adını yaz</string>
+    <string name="err_birth_date_empty">Doğum tarihini seç</string>
+    <string name="err_birth_date_future">Doğum tarihi gelecekte olamaz</string>
+    <string name="err_weight_empty">Kilosunu yaz</string>
+    <string name="err_weight_invalid">Kilo 0\'dan büyük olmalı</string>
 
     <!-- ÇIKIŞ -->
     <string name="btn_logout">Çıkış yap</string>

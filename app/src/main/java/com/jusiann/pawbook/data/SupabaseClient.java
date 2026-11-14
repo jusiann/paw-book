@@ -23,6 +23,7 @@ public final class SupabaseClient {
     public static final String AUTH_LOGIN = "/auth/v1/token?grant_type=password";
     public static final String AUTH_REFRESH = "/auth/v1/token?grant_type=refresh_token";
     public static final String AUTH_LOGOUT = "/auth/v1/logout";
+    public static final String PETS = "/rest/v1/pets";
 
     private static final int TIMEOUT_MS = 15000;
 

@@ -50,6 +50,15 @@
         <activity
             android:name=".view.HomeActivity"
             android:exported="false" />
+
+        <activity
+            android:name=".view.PetFormActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".view.PetDetailActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

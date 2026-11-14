@@ -2,6 +2,7 @@ package com.jusiann.pawbook.controller;
 
 import android.content.Context;
 
+import com.jusiann.pawbook.data.LocalDatabase;
 import com.jusiann.pawbook.data.SessionStore;
 import com.jusiann.pawbook.data.SupabaseClient;
 import com.jusiann.pawbook.data.SupabaseClient.Response;
@@ -22,9 +23,11 @@ import java.util.function.IntConsumer;
 public class AuthController extends BaseController {
 
     private final SessionStore session;
+    private final LocalDatabase database;
 
     public AuthController(Context context) {
         session = new SessionStore(context);
+        database = LocalDatabase.getInstance(context);
     }
 
     public User getCurrentUser() {
@@ -48,7 +51,7 @@ public class AuthController extends BaseController {
                 JSONObject json = new JSONObject(response.body);
                 boolean loggedIn = json.has("access_token");
                 if (loggedIn)
-                    saveSession(json);
+                    startSession(json);
                 runOnMain(() -> onSuccess.accept(loggedIn));
             } catch (IOException | JSONException e) {
                 runOnMain(() -> onError.accept(ErrorMessages.of(e)));
@@ -68,7 +71,7 @@ public class AuthController extends BaseController {
                     runOnMain(() -> onError.accept(ErrorMessages.of(response)));
                     return;
                 }
-                saveSession(new JSONObject(response.body));
+                startSession(new JSONObject(response.body));
                 runOnMain(onSuccess);
             } catch (IOException | JSONException e) {
                 runOnMain(() -> onError.accept(ErrorMessages.of(e)));
@@ -104,6 +107,7 @@ public class AuthController extends BaseController {
                 // Sunucuya ulaşılamasa da telefondaki oturum silinir
             }
             session.clear();
+            database.clear();
             runOnMain(onDone);
         });
     }
@@ -126,6 +130,12 @@ public class AuthController extends BaseController {
         }
         saveSession(new JSONObject(response.body));
         return session.getAccessToken();
+    }
+
+    /** Yeni giriş: önceki hesabın yerel verisi kalmasın diye yerel kopya temizlenir. */
+    private void startSession(JSONObject json) throws JSONException {
+        database.clear();
+        saveSession(json);
     }
 
     private void saveSession(JSONObject json) throws JSONException {

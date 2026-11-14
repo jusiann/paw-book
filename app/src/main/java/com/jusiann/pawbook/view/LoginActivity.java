@@ -75,6 +75,7 @@ public class LoginActivity extends AppCompatActivity {
         if (savedInstanceState == null)
             Transitions.revealUp(findViewById(R.id.formContainer), findViewById(R.id.footer));
 
+        Forms.clearErrorOnInput(tilEmail, tilPassword);
         btnLogin.setOnClickListener(e -> login());
         btnLanguage.setOnClickListener(e -> Language.toggle());
         tvGoRegister.setOnClickListener(e ->

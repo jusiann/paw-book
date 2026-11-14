@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
     <!-- ZEMİN VE YÜZEYLER -->
@@ -19,11 +18,6 @@
     <color name="accent_soft">#E3E9FF</color>
     <color name="on_accent">#FFFFFF</color>
 
-    <!-- KART DURUMLARI: yeşil yolunda, sarı yaklaşıyor, kırmızı gecikti -->
-    <color name="status_ok">#23804A</color>
-    <color name="status_ok_soft">#DFF3E6</color>
-    <color name="status_warn">#946200</color>
-    <color name="status_warn_soft">#FBEFCF</color>
+    <!-- HATA VE SİLME RENGİ. Kart durum renkleri (yeşil, sarı) olaylarla birlikte Sprint 3'te eklenecek -->
     <color name="status_bad">#B83A2C</color>
-    <color name="status_bad_soft">#FBE1DD</color>
 </resources>

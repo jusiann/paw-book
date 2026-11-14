@@ -43,9 +43,55 @@
     <string name="err_unknown">Something went wrong, try again.</string>
 
     <!-- HOME -->
-    <string name="home_hello">Hello</string>
+    <string name="home_greeting">Hello, %1$s</string>
+    <plurals name="home_pet_count">
+        <item quantity="one">%d pet</item>
+        <item quantity="other">%d pets</item>
+    </plurals>
     <string name="home_empty_title">No pets yet</string>
-    <string name="home_empty_body">Your pets\' cards will show up here once you add them. This part arrives in the next sprint.</string>
+    <string name="home_empty_body">Add your first pet and keep track of its care here.</string>
+    <string name="cd_toggle_view">Switch between card and list view</string>
+
+    <!-- SPECIES -->
+    <string name="species_dog">Dog</string>
+    <string name="species_cat">Cat</string>
+    <string name="species_bird">Bird</string>
+    <string name="species_rabbit">Rabbit</string>
+    <string name="species_fish">Fish</string>
+
+    <!-- PET -->
+    <string name="pet_add">Add pet</string>
+    <string name="pet_edit">Edit pet</string>
+    <string name="pet_summary">%1$s · %2$s</string>
+    <string name="pet_weight_value">%1$s kg</string>
+    <string name="pet_no_breed">Not specified</string>
+    <string name="pet_label_species">Species</string>
+    <string name="pet_label_breed">Breed</string>
+    <string name="pet_label_birth_date">Date of birth</string>
+    <string name="pet_label_age">Age</string>
+    <string name="pet_label_weight">Weight</string>
+    <string name="age_years">%1$d yr</string>
+    <string name="age_months">%1$d mo</string>
+    <string name="pet_saved">Saved</string>
+    <string name="pet_deleted">Pet deleted</string>
+    <string name="pet_delete_title">Delete this pet?</string>
+    <string name="pet_delete_message">All records of this pet will be deleted. This can\'t be undone.</string>
+
+    <!-- PET FORM -->
+    <string name="hint_pet_name">Name</string>
+    <string name="hint_species">Species</string>
+    <string name="hint_breed">Breed (optional)</string>
+    <string name="hint_birth_date">Date of birth</string>
+    <string name="hint_weight">Weight</string>
+    <string name="hint_note">Note</string>
+    <string name="btn_save">Save</string>
+    <string name="btn_edit">Edit</string>
+    <string name="btn_delete">Delete</string>
+    <string name="err_pet_name_empty">Enter the pet\'s name</string>
+    <string name="err_birth_date_empty">Pick a date of birth</string>
+    <string name="err_birth_date_future">Date of birth can\'t be in the future</string>
+    <string name="err_weight_empty">Enter the weight</string>
+    <string name="err_weight_invalid">Weight must be greater than 0</string>
 
     <!-- SIGN OUT -->
     <string name="btn_logout">Sign out</string>
