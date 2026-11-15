@@ -40,4 +40,30 @@
         android:maxLines="1"
         android:textAppearance="@style/TextAppearance.PawBook.Caption"
         tools:text="Kedi · 3 yaş" />
+
+    <!-- EN YAKIN OLAY: geri sayım yazısı ve çubuğu. Bekleyen olayı olmayan hayvanda gizlenir -->
+    <TextView
+        android:id="@+id/tvNextEvent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.PawBook.Caption"
+        android:textSize="13sp"
+        android:visibility="gone"
+        tools:text="Kuduz · 5 gün kaldı"
+        tools:visibility="visible" />
+
+    <ProgressBar
+        android:id="@+id/pbNextEvent"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="6dp"
+        android:layout_marginTop="6dp"
+        android:max="100"
+        android:progressDrawable="@drawable/progress_countdown"
+        android:visibility="gone"
+        tools:progress="60"
+        tools:visibility="visible" />
 </LinearLayout>

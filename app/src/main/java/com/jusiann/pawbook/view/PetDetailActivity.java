@@ -12,19 +12,27 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.snackbar.Snackbar;
 import com.jusiann.pawbook.R;
+import com.jusiann.pawbook.controller.EventController;
 import com.jusiann.pawbook.controller.PetController;
+import com.jusiann.pawbook.model.Event;
 import com.jusiann.pawbook.model.Pet;
+import com.jusiann.pawbook.model.RepeatType;
 import com.jusiann.pawbook.util.AppDialog;
 import com.jusiann.pawbook.util.Dates;
+import com.jusiann.pawbook.util.EventStatus;
 import com.jusiann.pawbook.util.Forms;
 
+import java.util.ArrayList;
+import java.util.List;
 
 /**
- * Hayvan detayı: bilgiler, not, düzenleme ve silme. Hayvanın id'si Intent ile gelir (EXTRA_PET_ID).
+ * Hayvan detayı: bilgiler, not, olaylar, düzenleme ve silme. Hayvanın id'si Intent ile gelir (EXTRA_PET_ID).
  */
 public class PetDetailActivity extends AppCompatActivity {
 
@@ -39,11 +47,16 @@ public class PetDetailActivity extends AppCompatActivity {
     private TextView tvWeight;
     private TextView tvNote;
     private View noteCard;
+    private TextView tvEventsEmpty;
+    private RecyclerView rvEvents;
+    private MaterialButton btnAddEvent;
     private MaterialButton btnBack;
     private MaterialButton btnEdit;
     private MaterialButton btnDelete;
 
     private PetController petController;
+    private EventController eventController;
+    private EventAdapter eventAdapter;
     private long petId;
 
     @Override
@@ -58,6 +71,7 @@ public class PetDetailActivity extends AppCompatActivity {
         });
 
         petController = new PetController(this);
+        eventController = new EventController(this);
         petId = getIntent().getLongExtra(EXTRA_PET_ID, 0);
 
         ivSpecies = findViewById(R.id.ivSpecies);
@@ -69,20 +83,29 @@ public class PetDetailActivity extends AppCompatActivity {
         tvWeight = findViewById(R.id.tvWeight);
         tvNote = findViewById(R.id.tvNote);
         noteCard = findViewById(R.id.noteCard);
+        tvEventsEmpty = findViewById(R.id.tvEventsEmpty);
+        rvEvents = findViewById(R.id.rvEvents);
+        btnAddEvent = findViewById(R.id.btnAddEvent);
         btnBack = findViewById(R.id.btnBack);
         btnEdit = findViewById(R.id.btnEdit);
         btnDelete = findViewById(R.id.btnDelete);
 
+        eventAdapter = new EventAdapter(this::openEventForm, this::completeEvent);
+        rvEvents.setLayoutManager(new LinearLayoutManager(this));
+        rvEvents.setAdapter(eventAdapter);
+
         btnBack.setOnClickListener(e -> finish());
+        btnAddEvent.setOnClickListener(e -> openEventForm(null));
         btnEdit.setOnClickListener(e -> openForm());
         btnDelete.setOnClickListener(e -> confirmDelete());
     }
 
-    // Düzenlemeden dönünce bilgiler yenilensin diye her onResume'da okunur
+    // Düzenlemeden ve olay formundan dönünce bilgiler yenilensin diye her onResume'da okunur
     @Override
     protected void onResume() {
         super.onResume();
         petController.getPet(petId, this::showPet);
+        eventController.loadEvents(this::showEvents, this::showError);
     }
 
     private void showPet(Pet pet) {
@@ -99,6 +122,39 @@ public class PetDetailActivity extends AppCompatActivity {
         tvWeight.setText(getString(R.string.pet_weight_value, Forms.formatDecimal(pet.getWeight())));
         tvNote.setText(pet.getNote());
         noteCard.setVisibility(pet.getNote().isEmpty() ? View.GONE : View.VISIBLE);
+    }
+
+    // OLAYLAR
+    private void showEvents(List<Event> allEvents) {
+        List<Event> events = new ArrayList<>();
+        for (Event event : allEvents)
+            if (event.getPetId() == petId)
+                events.add(event);
+        eventAdapter.setEvents(EventStatus.pendingFirst(events));
+        tvEventsEmpty.setVisibility(events.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    /** event null ise bu hayvana yeni olay eklenir, değilse o olay düzenlenir. */
+    private void openEventForm(Event event) {
+        Intent intent = new Intent(this, EventFormActivity.class);
+        if (event == null)
+            intent.putExtra(EventFormActivity.EXTRA_PET_ID, petId);
+        else
+            intent.putExtra(EventFormActivity.EXTRA_EVENT_ID, event.getId());
+        startActivity(intent);
+    }
+
+    private void completeEvent(Event event) {
+        eventController.completeEvent(event, () -> {
+            boolean repeats = event.getRepeatType() != RepeatType.NONE;
+            Toast.makeText(this, repeats ? R.string.event_completed_repeat : R.string.event_completed,
+                    Toast.LENGTH_SHORT).show();
+            eventController.loadEvents(this::showEvents, this::showError);
+        }, this::showError);
+    }
+
+    private void showError(int messageRes) {
+        Snackbar.make(findViewById(R.id.main), messageRes, Snackbar.LENGTH_LONG).show();
     }
 
     private void openForm() {
@@ -120,7 +176,7 @@ public class PetDetailActivity extends AppCompatActivity {
             finish();
         }, messageRes -> {
             btnDelete.setEnabled(true);
-            Snackbar.make(findViewById(R.id.main), messageRes, Snackbar.LENGTH_LONG).show();
+            showError(messageRes);
         });
     }
 }

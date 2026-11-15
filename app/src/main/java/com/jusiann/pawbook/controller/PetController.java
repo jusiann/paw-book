@@ -2,8 +2,6 @@ package com.jusiann.pawbook.controller;
 
 import android.content.Context;
 
-import com.jusiann.pawbook.R;
-import com.jusiann.pawbook.data.LocalDatabase;
 import com.jusiann.pawbook.data.SupabaseClient;
 import com.jusiann.pawbook.data.SupabaseClient.Response;
 import com.jusiann.pawbook.model.Pet;
@@ -24,14 +22,10 @@ import java.util.function.IntConsumer;
  * Hayvan işlemleri. Ekleme, güncelleme ve silme önce Supabase'e gider, başarılı olunca yerel kopya güncellenir.
  * Listeler yerel kopyadan okunur, böylece internet yokken de son veri görünür.
  */
-public class PetController extends BaseController {
-
-    private final AuthController authController;
-    private final LocalDatabase database;
+public class PetController extends DataController {
 
     public PetController(Context context) {
-        authController = new AuthController(context);
-        database = LocalDatabase.getInstance(context);
+        super(context);
     }
 
     // LİSTELEME
@@ -44,16 +38,9 @@ public class PetController extends BaseController {
             List<Pet> cached = database.getPets();
             runOnMain(() -> onLoaded.accept(cached));
             try {
-                String token = authController.getValidToken();
-                if (token == null) {
-                    runOnMain(() -> onError.accept(R.string.err_session_expired));
+                Response response = send("GET", SupabaseClient.PETS + "?select=*&order=id.asc", null, onError);
+                if (response == null)
                     return;
-                }
-                Response response = SupabaseClient.request("GET", SupabaseClient.PETS + "?select=*&order=id.asc", null, token);
-                if (!response.isSuccessful()) {
-                    runOnMain(() -> onError.accept(ErrorMessages.of(response)));
-                    return;
-                }
                 JSONArray rows = new JSONArray(response.body);
                 List<Pet> pets = new ArrayList<>();
                 for (int i = 0; i < rows.length(); i++)
@@ -79,19 +66,12 @@ public class PetController extends BaseController {
     public void savePet(Pet pet, Consumer<Pet> onSaved, IntConsumer onError) {
         runInBackground(() -> {
             try {
-                String token = authController.getValidToken();
-                if (token == null) {
-                    runOnMain(() -> onError.accept(R.string.err_session_expired));
-                    return;
-                }
                 boolean isNew = pet.getId() == 0;
                 Response response = isNew
-                        ? SupabaseClient.request("POST", SupabaseClient.PETS, toJson(pet).toString(), token)
-                        : SupabaseClient.request("PATCH", SupabaseClient.PETS + "?id=eq." + pet.getId(), toJson(pet).toString(), token);
-                if (!response.isSuccessful()) {
-                    runOnMain(() -> onError.accept(ErrorMessages.of(response)));
+                        ? send("POST", SupabaseClient.PETS, toJson(pet).toString(), onError)
+                        : send("PATCH", SupabaseClient.PETS + "?id=eq." + pet.getId(), toJson(pet).toString(), onError);
+                if (response == null)
                     return;
-                }
                 Pet saved = fromJson(new JSONArray(response.body).getJSONObject(0));
                 database.savePet(saved);
                 runOnMain(() -> onSaved.accept(saved));
@@ -105,16 +85,8 @@ public class PetController extends BaseController {
     public void deletePet(long id, Runnable onDeleted, IntConsumer onError) {
         runInBackground(() -> {
             try {
-                String token = authController.getValidToken();
-                if (token == null) {
-                    runOnMain(() -> onError.accept(R.string.err_session_expired));
+                if (send("DELETE", SupabaseClient.PETS + "?id=eq." + id, null, onError) == null)
                     return;
-                }
-                Response response = SupabaseClient.request("DELETE", SupabaseClient.PETS + "?id=eq." + id, null, token);
-                if (!response.isSuccessful()) {
-                    runOnMain(() -> onError.accept(ErrorMessages.of(response)));
-                    return;
-                }
                 database.deletePet(id);
                 runOnMain(onDeleted);
             } catch (IOException | JSONException e) {

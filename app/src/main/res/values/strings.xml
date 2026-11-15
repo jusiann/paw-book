@@ -104,4 +104,86 @@
     <!-- DİL: butonda geçerli dil görünür, basınca diğerine geçilir -->
     <string name="language_code">TR</string>
     <string name="cd_language">Dili İngilizce yap</string>
+
+    <!-- ALT MENÜ -->
+    <string name="nav_pets">Hayvanlar</string>
+    <string name="nav_calendar">Takvim</string>
+
+    <!-- OLAY TÜRLERİ VE TEKRAR -->
+    <string name="event_type_vaccine">Aşı</string>
+    <string name="event_type_checkup">Kontrol</string>
+    <string name="event_type_medicine">İlaç</string>
+    <string name="event_type_other">Diğer</string>
+    <string name="repeat_none">Tekrar yok</string>
+    <string name="repeat_daily">Her gün</string>
+    <string name="repeat_weekly">Her hafta</string>
+    <string name="repeat_monthly">Her ay</string>
+
+    <!-- OLAYLAR -->
+    <string name="events_title">Olaylar</string>
+    <string name="events_empty">Henüz olay yok. Aşı, kontrol ya da ilaç ekleyebilirsin.</string>
+    <string name="event_add">Olay ekle</string>
+    <string name="event_edit">Olayı düzenle</string>
+    <string name="event_saved">Olay kaydedildi</string>
+    <string name="event_deleted">Olay silindi</string>
+    <string name="event_completed">Tamamlandı olarak işaretlendi</string>
+    <string name="event_completed_repeat">Tamamlandı, bir sonraki tekrar eklendi</string>
+    <string name="event_delete_title">Olay silinsin mi?</string>
+    <string name="event_delete_message">Bu olay kalıcı olarak silinir.</string>
+    <string name="cd_event_complete">Tamamlandı olarak işaretle</string>
+    <!-- Olay satırı alt yazısı: tarih ve durum -->
+    <string name="event_summary">%1$s · %2$s</string>
+    <string name="event_done">Tamamlandı</string>
+    <string name="event_today">Bugün</string>
+    <plurals name="event_days_left">
+        <item quantity="one">%d gün kaldı</item>
+        <item quantity="other">%d gün kaldı</item>
+    </plurals>
+    <plurals name="event_days_late">
+        <item quantity="one">%d gün gecikti</item>
+        <item quantity="other">%d gün gecikti</item>
+    </plurals>
+
+    <!-- OLAY FORMU -->
+    <string name="hint_event_type">Olay türü</string>
+    <string name="hint_event_title">Başlık</string>
+    <string name="hint_event_date">Tarih</string>
+    <string name="hint_event_time">Saat</string>
+    <string name="hint_event_repeat">Tekrar</string>
+    <string name="event_ready_vaccines">Hazır aşılar</string>
+    <string name="err_event_title_empty">Olaya bir başlık yaz</string>
+    <string name="err_event_date_empty">Tarihi seç</string>
+
+    <!-- HAZIR AŞI LİSTELERİ (türe göre) -->
+    <string-array name="vaccines_dog">
+        <item>Karma aşı</item>
+        <item>Kuduz</item>
+        <item>Bronşin</item>
+        <item>Leptospiroz</item>
+        <item>İç parazit</item>
+        <item>Dış parazit</item>
+    </string-array>
+    <string-array name="vaccines_cat">
+        <item>Karma aşı</item>
+        <item>Kuduz</item>
+        <item>Lösemi</item>
+        <item>İç parazit</item>
+        <item>Dış parazit</item>
+    </string-array>
+    <string-array name="vaccines_bird">
+        <item>Newcastle</item>
+        <item>Çiçek</item>
+        <item>Parazit</item>
+    </string-array>
+    <string-array name="vaccines_rabbit">
+        <item>Miksomatoz</item>
+        <item>RHD</item>
+        <item>İç parazit</item>
+    </string-array>
+
+    <!-- TAKVİM -->
+    <string name="calendar_day_empty">Bu gün için olay yok.</string>
+    <string name="calendar_empty">Henüz olay yok. Olayları hayvanın sayfasından ekleyebilirsin.</string>
+    <string name="cd_month_prev">Önceki ay</string>
+    <string name="cd_month_next">Sonraki ay</string>
 </resources>

@@ -61,6 +61,16 @@
         <item name="android:minHeight">@dimen/icon_button_size</item>
     </style>
 
+    <!-- ALT MENÜ: beyaz zemin, seçili sekme koyu. Simge arkasındaki hap biçimli zemin koddan kapatılır (BottomNav) -->
+    <style name="Widget.PawBook.BottomNav" parent="Widget.Material3.BottomNavigationView">
+        <item name="android:background">@drawable/bg_bottom_nav</item>
+        <item name="backgroundTint">@null</item>
+        <item name="itemIconTint">@color/nav_item</item>
+        <item name="itemTextColor">@color/nav_item</item>
+        <item name="labelVisibilityMode">labeled</item>
+        <item name="elevation">0dp</item>
+    </style>
+
     <!-- DİL BUTONU: çerçevesiz, küre simgeli; basınca TR / EN arasında geçer -->
     <style name="Widget.PawBook.LanguageButton" parent="Widget.Material3.Button.TextButton.Icon">
         <item name="android:textColor">@color/ink</item>

@@ -73,4 +73,18 @@ public final class Validators {
             return R.string.err_weight_invalid;
         return null;
     }
+
+    // OLAY FORMU
+    public static Integer validateEventTitle(String title) {
+        if (title.isEmpty())
+            return R.string.err_event_title_empty;
+        return null;
+    }
+
+    /** date yyyy-MM-dd biçiminde ya da seçilmediyse null. Geçmiş tarih de girilebilir (yapılmış bir aşıyı kaydetmek için). */
+    public static Integer validateEventDate(String date) {
+        if (date == null)
+            return R.string.err_event_date_empty;
+        return null;
+    }
 }

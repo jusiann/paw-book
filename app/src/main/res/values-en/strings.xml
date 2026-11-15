@@ -103,4 +103,85 @@
     <!-- LANGUAGE -->
     <string name="language_code">EN</string>
     <string name="cd_language">Switch language to Turkish</string>
+
+    <!-- BOTTOM NAV -->
+    <string name="nav_pets">Pets</string>
+    <string name="nav_calendar">Calendar</string>
+
+    <!-- EVENT TYPES AND REPEAT -->
+    <string name="event_type_vaccine">Vaccine</string>
+    <string name="event_type_checkup">Checkup</string>
+    <string name="event_type_medicine">Medicine</string>
+    <string name="event_type_other">Other</string>
+    <string name="repeat_none">No repeat</string>
+    <string name="repeat_daily">Every day</string>
+    <string name="repeat_weekly">Every week</string>
+    <string name="repeat_monthly">Every month</string>
+
+    <!-- EVENTS -->
+    <string name="events_title">Events</string>
+    <string name="events_empty">No events yet. You can add a vaccine, checkup or medicine.</string>
+    <string name="event_add">Add event</string>
+    <string name="event_edit">Edit event</string>
+    <string name="event_saved">Event saved</string>
+    <string name="event_deleted">Event deleted</string>
+    <string name="event_completed">Marked as done</string>
+    <string name="event_completed_repeat">Done, next repeat added</string>
+    <string name="event_delete_title">Delete this event?</string>
+    <string name="event_delete_message">This event will be permanently deleted.</string>
+    <string name="cd_event_complete">Mark as done</string>
+    <string name="event_summary">%1$s · %2$s</string>
+    <string name="event_done">Done</string>
+    <string name="event_today">Today</string>
+    <plurals name="event_days_left">
+        <item quantity="one">%d day left</item>
+        <item quantity="other">%d days left</item>
+    </plurals>
+    <plurals name="event_days_late">
+        <item quantity="one">%d day late</item>
+        <item quantity="other">%d days late</item>
+    </plurals>
+
+    <!-- EVENT FORM -->
+    <string name="hint_event_type">Event type</string>
+    <string name="hint_event_title">Title</string>
+    <string name="hint_event_date">Date</string>
+    <string name="hint_event_time">Time</string>
+    <string name="hint_event_repeat">Repeat</string>
+    <string name="event_ready_vaccines">Common vaccines</string>
+    <string name="err_event_title_empty">Give the event a title</string>
+    <string name="err_event_date_empty">Pick a date</string>
+
+    <!-- READY VACCINE LISTS (by species) -->
+    <string-array name="vaccines_dog">
+        <item>Combined vaccine</item>
+        <item>Rabies</item>
+        <item>Kennel cough</item>
+        <item>Leptospirosis</item>
+        <item>Deworming</item>
+        <item>Flea and tick</item>
+    </string-array>
+    <string-array name="vaccines_cat">
+        <item>Combined vaccine</item>
+        <item>Rabies</item>
+        <item>Leukemia</item>
+        <item>Deworming</item>
+        <item>Flea and tick</item>
+    </string-array>
+    <string-array name="vaccines_bird">
+        <item>Newcastle</item>
+        <item>Pox</item>
+        <item>Parasite</item>
+    </string-array>
+    <string-array name="vaccines_rabbit">
+        <item>Myxomatosis</item>
+        <item>RHD</item>
+        <item>Deworming</item>
+    </string-array>
+
+    <!-- CALENDAR -->
+    <string name="calendar_day_empty">No events on this day.</string>
+    <string name="calendar_empty">No events yet. Add events from a pet\'s page.</string>
+    <string name="cd_month_prev">Previous month</string>
+    <string name="cd_month_next">Next month</string>
 </resources>

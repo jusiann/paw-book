@@ -179,6 +179,49 @@
                 android:textColor="@color/ink" />
         </LinearLayout>
 
+        <!-- OLAYLAR -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_l"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/events_title"
+                android:textAppearance="@style/TextAppearance.PawBook.Headline" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAddEvent"
+                style="@style/Widget.PawBook.IconButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/event_add"
+                app:icon="@drawable/ic_add" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvEventsEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:text="@string/events_empty"
+            android:textAppearance="@style/TextAppearance.PawBook.Caption"
+            android:visibility="gone" />
+
+        <!-- Sayfa zaten kaydığı için liste kendi içinde kaymaz -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvEvents"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_s"
+            android:nestedScrollingEnabled="false"
+            tools:itemCount="2"
+            tools:listitem="@layout/item_event" />
+
         <!-- İŞLEMLER -->
         <LinearLayout
             android:layout_width="match_parent"

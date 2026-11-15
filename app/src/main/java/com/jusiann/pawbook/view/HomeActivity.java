@@ -20,16 +20,21 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.snackbar.Snackbar;
 import com.jusiann.pawbook.R;
 import com.jusiann.pawbook.controller.AuthController;
+import com.jusiann.pawbook.controller.EventController;
 import com.jusiann.pawbook.controller.PetController;
+import com.jusiann.pawbook.model.Event;
 import com.jusiann.pawbook.model.Pet;
 import com.jusiann.pawbook.model.User;
 import com.jusiann.pawbook.util.AppDialog;
 import com.jusiann.pawbook.util.Transitions;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Ana ekran: kullanıcının hayvanları kart (2 sütun) ya da liste olarak görünür.
+ * Her kartta hayvanın en yakın bekleyen olayının geri sayımı vardır.
  * Liste her onResume'da yenilenir, böylece ekleme, düzenleme ve silmeden dönünce günceldir.
  */
 public class HomeActivity extends AppCompatActivity {
@@ -41,6 +46,7 @@ public class HomeActivity extends AppCompatActivity {
     private TextView tvPetCount;
     private RecyclerView rvPets;
     private View emptyState;
+    private View emptySpace;
     private MaterialButton btnToggleView;
     private MaterialButton btnLogout;
     private MaterialButton btnAddFirst;
@@ -48,6 +54,7 @@ public class HomeActivity extends AppCompatActivity {
 
     private AuthController authController;
     private PetController petController;
+    private EventController eventController;
     private PetAdapter adapter;
     private GridLayoutManager layoutManager;
     private SharedPreferences prefs;
@@ -61,17 +68,20 @@ public class HomeActivity extends AppCompatActivity {
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
+            // Alt boşluk burada verildi, alt menü ayrıca eklemesin
+            return WindowInsetsCompat.CONSUMED;
         });
 
         authController = new AuthController(this);
         petController = new PetController(this);
+        eventController = new EventController(this);
         prefs = getPreferences(MODE_PRIVATE);
 
         tvGreeting = findViewById(R.id.tvGreeting);
         tvPetCount = findViewById(R.id.tvPetCount);
         rvPets = findViewById(R.id.rvPets);
         emptyState = findViewById(R.id.emptyState);
+        emptySpace = findViewById(R.id.emptySpace);
         btnToggleView = findViewById(R.id.btnToggleView);
         btnLogout = findViewById(R.id.btnLogout);
         btnAddFirst = findViewById(R.id.btnAddFirst);
@@ -95,6 +105,7 @@ public class HomeActivity extends AppCompatActivity {
         btnLogout.setOnClickListener(e -> confirmLogout());
         btnAddFirst.setOnClickListener(e -> openForm());
         fabAdd.setOnClickListener(e -> openForm());
+        BottomNav.setup(this, R.id.nav_pets);
 
         if (savedInstanceState == null)
             Transitions.revealUp(tvGreeting, tvPetCount, rvPets);
@@ -103,8 +114,12 @@ public class HomeActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (adapter != null)
-            petController.loadPets(this::showPets, this::showError);
+        if (adapter == null)
+            return;
+        petController.loadPets(this::showPets, this::showError);
+        eventController.loadEvents(this::showNextEvents, messageRes -> {
+            // Bağlantı hatası hayvanların yüklenmesinde zaten gösterilir
+        });
     }
 
     // LİSTE
@@ -113,8 +128,18 @@ public class HomeActivity extends AppCompatActivity {
         tvPetCount.setText(getResources().getQuantityString(R.plurals.home_pet_count, pets.size(), pets.size()));
         boolean empty = pets.isEmpty();
         emptyState.setVisibility(empty ? View.VISIBLE : View.GONE);
+        emptySpace.setVisibility(empty ? View.VISIBLE : View.GONE);
         rvPets.setVisibility(empty ? View.GONE : View.VISIBLE);
         fabAdd.setVisibility(empty ? View.GONE : View.VISIBLE);
+    }
+
+    /** Her hayvan için en yakın bekleyen olayı bulur. Olaylar zamana göre sıralı gelir, ilk rastlanan en yakınıdır. */
+    private void showNextEvents(List<Event> events) {
+        Map<Long, Event> nextEvents = new HashMap<>();
+        for (Event event : events)
+            if (!event.isDone())
+                nextEvents.putIfAbsent(event.getPetId(), event);
+        adapter.setNextEvents(nextEvents);
     }
 
     /** Kart görünümünde 2 sütun, liste görünümünde tek sütun. Seçim hatırlanır. */

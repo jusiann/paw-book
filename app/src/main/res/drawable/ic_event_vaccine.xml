@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Olay türü: aşı (şırınga) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M17.5,3.5l3,3M19,5l-3.2,3.2M13.2,5.6l5.2,5.2M14.6,7l-8,8v2.4H9l8,-8M6.6,17.4L3.5,20.5M10.6,11l1.6,1.6M8.4,13.2l1.6,1.6"
+        android:strokeWidth="1.6"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

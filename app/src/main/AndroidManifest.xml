@@ -59,6 +59,15 @@
         <activity
             android:name=".view.PetDetailActivity"
             android:exported="false" />
+
+        <activity
+            android:name=".view.EventFormActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".view.CalendarActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
