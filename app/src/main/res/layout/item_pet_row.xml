@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Hayvan satırı (liste görünümü) -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -14,11 +13,12 @@
     android:orientation="horizontal"
     android:padding="12dp">
 
-    <ImageView
+    <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/ivSpecies"
         android:layout_width="56dp"
         android:layout_height="56dp"
         android:contentDescription="@null"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.PawBook.Avatar"
         app:tint="@color/ink"
         tools:src="@drawable/ic_species_dog" />
 
@@ -47,7 +47,6 @@
             android:textAppearance="@style/TextAppearance.PawBook.Caption"
             tools:text="Köpek · 5 yaş" />
 
-        <!-- EN YAKIN OLAY: geri sayım yazısı ve çubuğu. Bekleyen olayı olmayan hayvanda gizlenir -->
         <TextView
             android:id="@+id/tvNextEvent"
             android:layout_width="match_parent"

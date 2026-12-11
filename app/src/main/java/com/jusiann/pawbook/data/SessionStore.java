@@ -5,13 +5,10 @@ import android.content.SharedPreferences;
 
 import com.jusiann.pawbook.model.User;
 
-/**
- * Oturum bilgileri SharedPreferences'ta tutulur: Supabase anahtarları ve kullanıcının adı, e-postası.
- * Şifre hiçbir zaman saklanmaz.
- */
 public class SessionStore {
-
     private static final String PREFS_NAME = "pawbook_session";
+    private static final String OWNER_PREFS_NAME = "pawbook_data_owner";
+    private static final String KEY_OWNER_ID = "owner_id";
     private static final String KEY_ACCESS_TOKEN = "access_token";
     private static final String KEY_REFRESH_TOKEN = "refresh_token";
     private static final String KEY_EXPIRES_AT = "expires_at";
@@ -19,13 +16,15 @@ public class SessionStore {
     private static final String KEY_EMAIL = "email";
     private static final String KEY_NAME = "name";
 
-    // Anahtarın süresi dolmadan bu kadar saniye önce yenilenir
     private static final long EXPIRY_MARGIN_SECONDS = 60;
+    private static final long MILLIS_PER_SECOND = 1000;
 
     private final SharedPreferences prefs;
+    private final SharedPreferences ownerPrefs;
 
     public SessionStore(Context context) {
         prefs = context.getApplicationContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        ownerPrefs = context.getApplicationContext().getSharedPreferences(OWNER_PREFS_NAME, Context.MODE_PRIVATE);
     }
 
     public void save(String accessToken, String refreshToken, long expiresAt, User user) {
@@ -44,8 +43,7 @@ public class SessionStore {
     }
 
     public boolean isAccessTokenExpired() {
-        long now = System.currentTimeMillis() / 1000;
-        return now >= prefs.getLong(KEY_EXPIRES_AT, 0) - EXPIRY_MARGIN_SECONDS;
+        return nowSeconds() >= prefs.getLong(KEY_EXPIRES_AT, 0) - EXPIRY_MARGIN_SECONDS;
     }
 
     public String getAccessToken() {
@@ -67,5 +65,22 @@ public class SessionStore {
 
     public void clear() {
         prefs.edit().clear().apply();
+    }
+
+    // DATA OWNER
+    public String getDataOwnerId() {
+        return ownerPrefs.getString(KEY_OWNER_ID, null);
+    }
+
+    public void setDataOwnerId(String userId) {
+        ownerPrefs.edit().putString(KEY_OWNER_ID, userId).apply();
+    }
+
+    public void clearDataOwner() {
+        ownerPrefs.edit().clear().apply();
+    }
+
+    public static long nowSeconds() {
+        return System.currentTimeMillis() / MILLIS_PER_SECOND;
     }
 }

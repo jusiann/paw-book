@@ -1,12 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Alt menü sekmeleri. Yeni sekmeler (Bugün, Veterinerler, Ayarlar) ekranları geldikçe eklenecek -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:id="@+id/nav_pets"
         android:icon="@drawable/ic_species_dog"
         android:title="@string/nav_pets" />
     <item
+        android:id="@+id/nav_today"
+        android:icon="@drawable/ic_today"
+        android:title="@string/nav_today" />
+    <item
         android:id="@+id/nav_calendar"
         android:icon="@drawable/ic_calendar"
         android:title="@string/nav_calendar" />
+    <item
+        android:id="@+id/nav_vets"
+        android:icon="@drawable/ic_vet"
+        android:title="@string/nav_vets" />
+    <item
+        android:id="@+id/nav_settings"
+        android:icon="@drawable/ic_settings"
+        android:title="@string/nav_settings" />
 </menu>

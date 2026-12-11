@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/space_s"
+    android:background="@drawable/bg_card"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="@drawable/ripple_card"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingVertical="6dp"
+    android:paddingStart="@dimen/space_s"
+    android:paddingEnd="@dimen/space_m">
+
+    <com.google.android.material.checkbox.MaterialCheckBox
+        android:id="@+id/cbDone"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:button="@drawable/check_task"
+        android:contentDescription="@string/cd_task_done"
+        android:gravity="center"
+        app:buttonTint="@null"
+        app:useMaterialThemeColors="false" />
+
+    <LinearLayout
+        android:id="@+id/taskTexts"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_xs"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/ivTaskIcon"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:contentDescription="@null"
+            app:tint="@color/ink"
+            tools:src="@drawable/ic_task_food" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_s"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvTaskTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.PawBook.Value"
+                tools:text="Mama" />
+
+            <TextView
+                android:id="@+id/tvTaskInfo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.PawBook.Caption"
+                tools:text="Her gün 08:00" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/swActive"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:layout_marginStart="@dimen/space_s"
+        android:contentDescription="@string/cd_task_active"
+        app:thumbTint="@color/switch_thumb"
+        app:trackDecorationTint="@color/switch_outline"
+        app:trackTint="@color/switch_track"
+        tools:checked="true" />
+</LinearLayout>

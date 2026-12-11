@@ -2,23 +2,23 @@
 <resources>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- ZEMİN VE YÜZEYLER -->
+    <!-- BACKGROUNDS AND SURFACES -->
     <color name="bg">#FAF8F5</color>
     <color name="surface">#FFFFFF</color>
     <color name="surface_input">#F2EFEA</color>
     <color name="line">#E4DFD7</color>
+    <color name="segment_thumb">#FFFFFF</color>
 
-    <!-- METİN -->
+    <!-- TEXT -->
     <color name="ink">#1C1B1F</color>
     <color name="ink_muted">#5F5B66</color>
     <color name="ink_hint">#8A8590</color>
+    <color name="on_ink">#FFFFFF</color>
 
-    <!-- VURGU RENGİ: uygulamanın üçüncü rengi, değiştirmek için yalnızca bu iki satır yeterli -->
     <color name="accent">#2F5BFF</color>
     <color name="accent_soft">#E3E9FF</color>
     <color name="on_accent">#FFFFFF</color>
 
-    <!-- DURUM RENKLERİ: yaklaşan olay sarı; geciken olay, hata ve silme kırmızı. Uzak olay vurgu rengiyle (mavi) gösterilir -->
     <color name="status_warn">#E5A100</color>
     <color name="status_bad">#B83A2C</color>
 </resources>

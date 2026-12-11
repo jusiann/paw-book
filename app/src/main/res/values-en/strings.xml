@@ -1,5 +1,4 @@
 <resources>
-    <!-- İngilizce metinler. Varsayılan dil Türkçe (values/strings.xml), anahtarlar aynı olmalı. -->
     <string name="app_tagline">Pet care journal</string>
     <string name="cd_logo">PawBook logo</string>
     <string name="cd_back">Back</string>
@@ -33,6 +32,7 @@
 
     <!-- SERVER ERRORS -->
     <string name="err_network">No internet connection. Check your connection and try again.</string>
+    <string name="err_offline_cached">You\'re offline, showing saved data.</string>
     <string name="err_timeout">The server didn\'t respond, try again in a moment.</string>
     <string name="err_invalid_credentials">Wrong email or password.</string>
     <string name="err_user_exists">An account with this email already exists.</string>
@@ -121,6 +121,10 @@
     <!-- EVENTS -->
     <string name="events_title">Events</string>
     <string name="events_empty">No events yet. You can add a vaccine, checkup or medicine.</string>
+    <string name="events_tab_active">Active (%d)</string>
+    <string name="events_tab_done">Completed (%d)</string>
+    <string name="events_active_empty">No upcoming events.</string>
+    <string name="events_done_empty">No completed events yet.</string>
     <string name="event_add">Add event</string>
     <string name="event_edit">Edit event</string>
     <string name="event_saved">Event saved</string>
@@ -152,7 +156,6 @@
     <string name="err_event_title_empty">Give the event a title</string>
     <string name="err_event_date_empty">Pick a date</string>
 
-    <!-- READY VACCINE LISTS (by species) -->
     <string-array name="vaccines_dog">
         <item>Combined vaccine</item>
         <item>Rabies</item>
@@ -184,4 +187,126 @@
     <string name="calendar_empty">No events yet. Add events from a pet\'s page.</string>
     <string name="cd_month_prev">Previous month</string>
     <string name="cd_month_next">Next month</string>
+
+    <string name="nav_today">Today</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- NOTIFICATIONS -->
+    <string name="notify_channel">Reminders</string>
+    <string name="notify_channel_description">Vaccine, checkup and daily task reminders</string>
+    <string name="notify_event_due">It\'s time: %1$s</string>
+    <string name="notify_task">Time for today\'s task</string>
+    <string name="notify_task_soon">1 hour until %1$s (%2$s)</string>
+    <string name="notify_event_soon">1 hour until %1$s (%2$s)</string>
+    <string name="daily_morning_title">Good morning!</string>
+    <plurals name="daily_morning_text">
+        <item quantity="one">%1$d task today: %2$s</item>
+        <item quantity="other">%1$d tasks today: %2$s</item>
+    </plurals>
+    <string name="daily_memory_title">Add a memory with %1$s</string>
+    <string name="daily_memory_first">No memories yet. How about taking the first photo?</string>
+    <plurals name="daily_memory_text">
+        <item quantity="one">The last memory was added %d day ago. How about a photo today?</item>
+        <item quantity="other">The last memory was added %d days ago. How about a photo today?</item>
+    </plurals>
+    <plurals name="daily_evening_left_title">
+        <item quantity="one">%d task left today</item>
+        <item quantity="other">%d tasks left today</item>
+    </plurals>
+    <string name="daily_evening_left_text">%1$s. Don\'t forget to check them off to keep your streak.</string>
+    <string name="daily_evening_done_title">All of today\'s tasks are done</string>
+    <string name="daily_evening_done_text">Great job! Keep it up tomorrow.</string>
+
+    <!-- TODAY -->
+    <string name="today_progress">%1$d / %2$d done</string>
+    <plurals name="today_streak">
+        <item quantity="one">%d day streak</item>
+        <item quantity="other">%d day streak</item>
+    </plurals>
+    <string name="today_streak_hint">Finish all tasks of a day to grow your streak.</string>
+    <string name="today_section_tasks">My reminders</string>
+    <string name="cd_task_done">Done</string>
+    <string name="task_food">Food</string>
+    <string name="task_water">Water</string>
+    <string name="task_walk">Walk</string>
+    <string name="task_groom">Grooming</string>
+    <string name="task_play">Playtime</string>
+    <string name="task_info">Daily at %1$s</string>
+    <string name="task_time_hint">Reminds you at this time every day</string>
+    <string name="cd_task_active">Turn task on or off</string>
+
+    <!-- SETTINGS -->
+    <string name="settings_account">Account</string>
+    <string name="settings_warn_days">Warning threshold</string>
+    <string name="settings_warn_days_hint">Cards turn yellow and a reminder arrives this many days before an event.</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_notifications_hint">Event and task reminders</string>
+    <string name="settings_notifications_denied">Notification permission was not granted. You can enable it in your phone settings.</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_value">English</string>
+    <plurals name="days_count">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+
+    <!-- MEMORIES -->
+    <string name="memories_title">Memories</string>
+    <string name="memories_all">All</string>
+    <string name="memories_empty">No memories yet. Add your first photo memory.</string>
+    <string name="memory_add">New memory</string>
+    <string name="memory_photo">Memory photo</string>
+    <string name="memory_photo_hint">Take a photo or pick one from the gallery</string>
+    <string name="memory_camera">Camera</string>
+    <string name="memory_gallery">Gallery</string>
+    <string name="pet_photo_remove">Remove photo</string>
+    <string name="memory_note">Note</string>
+    <string name="memory_saved">Memory saved</string>
+    <string name="memory_deleted">Memory deleted</string>
+    <string name="memory_delete_title">Delete this memory?</string>
+    <string name="memory_delete_message">The photo and note will be deleted from your phone.</string>
+    <string name="err_memory_photo">Pick a photo</string>
+    <string name="err_memory_note_empty">Write a short note</string>
+    <string name="err_photo">Could not read the photo, try another one.</string>
+
+    <!-- SHARE -->
+    <string name="share_summary">Share care summary</string>
+    <string name="share_heading">%1$s care summary</string>
+    <string name="share_upcoming">Pending:</string>
+    <string name="share_done">Done:</string>
+    <string name="share_footer">Shared with PawBook</string>
+
+    <!-- VETS -->
+    <string name="nav_vets">Vets</string>
+    <string name="vets_title">Nearby vets</string>
+    <string name="vets_subtitle">Within 3 km of you</string>
+    <string name="vets_location_unknown">Location not found</string>
+    <string name="vets_location_no_permission">No location permission</string>
+    <string name="vets_refresh">Refresh location</string>
+    <string name="vets_permission">Location permission is needed to find nearby vets. Only your current location is used and it is not stored.</string>
+    <string name="vets_permission_button">Allow location</string>
+    <string name="vets_locating">Getting your location…</string>
+    <string name="vets_searching">Searching for vets… This can take up to half a minute.</string>
+    <string name="vets_no_location">Could not get your location. Make sure location is on and try again.</string>
+    <string name="vets_empty">No vets found near you.</string>
+    <string name="vets_error">Could not load vets. Check your connection and try again.</string>
+    <string name="vets_retry">Try again</string>
+    <string name="vets_unnamed">Unnamed vet</string>
+    <string name="cd_open_map">Open in maps</string>
+    <string name="vets_no_map">No maps app found.</string>
+    <string name="distance_m">%1$d m</string>
+    <string name="distance_km">%1$s km</string>
+
+    <string name="widget_label">Pet card</string>
+    <string name="widget_description">Shows the next event of the pet you choose and how many days are left.</string>
+    <string name="widget_config_title">Choose a pet</string>
+    <string name="widget_config_hint">The widget will show this pet\'s next event.</string>
+    <string name="widget_config_empty">Add a pet in the app first.</string>
+    <string name="widget_no_event">No upcoming events</string>
+    <string name="widget_signed_out">Sign in to PawBook</string>
+    <string name="widget_pet_missing">Pet not found. Tap to choose another pet.</string>
+    <string name="widget_late">Overdue</string>
 </resources>

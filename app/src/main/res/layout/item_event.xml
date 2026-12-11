@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Olay satırı (hayvan detayı ve takvim). Simgenin rengi olayın durumunu gösterir. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -51,7 +50,6 @@
             tools:text="20 Kas 2026, 10:00 · 5 gün kaldı" />
     </LinearLayout>
 
-    <!-- Tamamlanan olayda gizlenir -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnComplete"
         style="@style/Widget.PawBook.IconButton"

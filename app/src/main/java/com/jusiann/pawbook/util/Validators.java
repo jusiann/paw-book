@@ -4,12 +4,7 @@ import android.util.Patterns;
 
 import com.jusiann.pawbook.R;
 
-/**
- * Form doğrulama kuralları. Her metot hata varsa mesajın kaynak id'sini, yoksa null döndürür.
- */
 public final class Validators {
-
-    // Supabase Auth'un varsayılan en kısa şifre uzunluğu
     public static final int PASSWORD_MIN_LENGTH = 6;
 
     private Validators() {
@@ -29,7 +24,6 @@ public final class Validators {
         return null;
     }
 
-    /** Girişte yalnızca boş olup olmadığına bakılır, uzunluğu Supabase kontrol eder. */
     public static Integer validatePasswordFilled(String password) {
         if (password.isEmpty())
             return R.string.err_password_empty;
@@ -50,14 +44,13 @@ public final class Validators {
         return null;
     }
 
-    // HAYVAN FORMU
+    // PET FORM
     public static Integer validatePetName(String name) {
         if (name.isEmpty())
             return R.string.err_pet_name_empty;
         return null;
     }
 
-    /** birthDate yyyy-MM-dd biçiminde ya da seçilmediyse null. */
     public static Integer validateBirthDate(String birthDate) {
         if (birthDate == null)
             return R.string.err_birth_date_empty;
@@ -74,17 +67,23 @@ public final class Validators {
         return null;
     }
 
-    // OLAY FORMU
+    // EVENT FORM
     public static Integer validateEventTitle(String title) {
         if (title.isEmpty())
             return R.string.err_event_title_empty;
         return null;
     }
 
-    /** date yyyy-MM-dd biçiminde ya da seçilmediyse null. Geçmiş tarih de girilebilir (yapılmış bir aşıyı kaydetmek için). */
     public static Integer validateEventDate(String date) {
         if (date == null)
             return R.string.err_event_date_empty;
+        return null;
+    }
+
+    // MEMORY FORM
+    public static Integer validateMemoryNote(String note) {
+        if (note.isEmpty())
+            return R.string.err_memory_note_empty;
         return null;
     }
 }

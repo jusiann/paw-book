@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
-    tools:context=".view.LoginActivity">
+    tools:context=".view.auth.LoginActivity">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -17,7 +17,6 @@
         android:paddingTop="@dimen/space_m"
         android:paddingBottom="@dimen/space_l">
 
-        <!-- ÜST: sağda dil butonu, ortada logo ve ad (açılış ekranından buraya kayarak gelir) -->
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
@@ -59,7 +58,6 @@
             </LinearLayout>
         </FrameLayout>
 
-        <!-- FORM: ekran açılınca hafifçe aşağıdan belirir -->
         <LinearLayout
             android:id="@+id/formContainer"
             android:layout_width="match_parent"
@@ -137,7 +135,6 @@
                 android:visibility="gone" />
         </LinearLayout>
 
-        <!-- Alt bağlantı ekranın en altına iner -->
         <View
             android:layout_width="match_parent"
             android:layout_height="0dp"

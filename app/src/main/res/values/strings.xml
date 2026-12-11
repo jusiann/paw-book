@@ -4,26 +4,26 @@
     <string name="cd_logo">PawBook logosu</string>
     <string name="cd_back">Geri</string>
 
-    <!-- GİRİŞ -->
+    <!-- SIGN IN -->
     <string name="login_title">Tekrar hoş geldin</string>
     <string name="login_subtitle">Hayvanlarının bakımını takip etmek için giriş yap.</string>
     <string name="login_no_account">Hesabın yok mu?</string>
     <string name="btn_login">Giriş yap</string>
 
-    <!-- KAYIT -->
+    <!-- REGISTER -->
     <string name="register_title">Hesabını oluştur</string>
     <string name="register_subtitle">Hayvanlarını tek yerden takip et.</string>
     <string name="register_has_account">Zaten hesabın var mı?</string>
     <string name="register_success">Hesabın oluşturuldu, giriş yapabilirsin.</string>
     <string name="btn_register">Kayıt ol</string>
 
-    <!-- FORM ALANLARI -->
+    <!-- FORM FIELDS -->
     <string name="hint_name">Ad</string>
     <string name="hint_email">E-posta</string>
     <string name="hint_password">Şifre</string>
     <string name="hint_password_confirm">Şifre tekrarı</string>
 
-    <!-- DOĞRULAMA HATALARI -->
+    <!-- VALIDATION ERRORS -->
     <string name="err_name_empty">Adını yaz</string>
     <string name="err_email_empty">E-posta boş olamaz</string>
     <string name="err_email_invalid">Geçerli bir e-posta yaz</string>
@@ -31,8 +31,9 @@
     <string name="err_password_short">Şifre en az 6 karakter olmalı</string>
     <string name="err_password_mismatch">Şifreler eşleşmiyor</string>
 
-    <!-- SUNUCU HATALARI -->
+    <!-- SERVER ERRORS -->
     <string name="err_network">İnternet bağlantısı yok. Bağlantını kontrol edip tekrar dene.</string>
+    <string name="err_offline_cached">Çevrimdışısın, kayıtlı veriler gösteriliyor.</string>
     <string name="err_timeout">Sunucu yanıt vermedi, biraz sonra tekrar dene.</string>
     <string name="err_invalid_credentials">E-posta veya şifre hatalı.</string>
     <string name="err_user_exists">Bu e-posta ile kayıtlı bir hesap var.</string>
@@ -42,7 +43,7 @@
     <string name="err_session_expired">Oturumun sona erdi, tekrar giriş yap.</string>
     <string name="err_unknown">Bir hata oluştu, tekrar dene.</string>
 
-    <!-- ANA EKRAN -->
+    <!-- HOME -->
     <string name="home_greeting">Merhaba, %1$s</string>
     <plurals name="home_pet_count">
         <item quantity="one">%d hayvan</item>
@@ -52,17 +53,16 @@
     <string name="home_empty_body">İlk hayvanını ekle, bakımını buradan takip et.</string>
     <string name="cd_toggle_view">Kart ve liste görünümü arasında geç</string>
 
-    <!-- TÜRLER -->
+    <!-- SPECIES -->
     <string name="species_dog">Köpek</string>
     <string name="species_cat">Kedi</string>
     <string name="species_bird">Kuş</string>
     <string name="species_rabbit">Tavşan</string>
     <string name="species_fish">Balık</string>
 
-    <!-- HAYVAN -->
+    <!-- PET -->
     <string name="pet_add">Hayvan ekle</string>
     <string name="pet_edit">Hayvanı düzenle</string>
-    <!-- Kart alt satırı: tür ve yaş -->
     <string name="pet_summary">%1$s · %2$s</string>
     <string name="pet_weight_value">%1$s kg</string>
     <string name="pet_no_breed">Belirtilmedi</string>
@@ -78,7 +78,7 @@
     <string name="pet_delete_title">Hayvan silinsin mi?</string>
     <string name="pet_delete_message">Bu hayvanın tüm kayıtları silinir. Bu işlem geri alınamaz.</string>
 
-    <!-- HAYVAN FORMU -->
+    <!-- PET FORM -->
     <string name="hint_pet_name">Ad</string>
     <string name="hint_species">Tür</string>
     <string name="hint_breed">Cins (isteğe bağlı)</string>
@@ -94,22 +94,21 @@
     <string name="err_weight_empty">Kilosunu yaz</string>
     <string name="err_weight_invalid">Kilo 0\'dan büyük olmalı</string>
 
-    <!-- ÇIKIŞ -->
+    <!-- SIGN OUT -->
     <string name="btn_logout">Çıkış yap</string>
     <string name="logout_title">Çıkış yapılsın mı?</string>
     <string name="logout_message">Tekrar girmek için e-posta ve şifren gerekecek.</string>
     <string name="logout_done">Çıkış yapıldı</string>
     <string name="dialog_cancel">Vazgeç</string>
 
-    <!-- DİL: butonda geçerli dil görünür, basınca diğerine geçilir -->
     <string name="language_code">TR</string>
     <string name="cd_language">Dili İngilizce yap</string>
 
-    <!-- ALT MENÜ -->
+    <!-- BOTTOM NAV -->
     <string name="nav_pets">Hayvanlar</string>
     <string name="nav_calendar">Takvim</string>
 
-    <!-- OLAY TÜRLERİ VE TEKRAR -->
+    <!-- EVENT TYPES AND REPEAT -->
     <string name="event_type_vaccine">Aşı</string>
     <string name="event_type_checkup">Kontrol</string>
     <string name="event_type_medicine">İlaç</string>
@@ -119,9 +118,13 @@
     <string name="repeat_weekly">Her hafta</string>
     <string name="repeat_monthly">Her ay</string>
 
-    <!-- OLAYLAR -->
+    <!-- EVENTS -->
     <string name="events_title">Olaylar</string>
     <string name="events_empty">Henüz olay yok. Aşı, kontrol ya da ilaç ekleyebilirsin.</string>
+    <string name="events_tab_active">Aktif (%d)</string>
+    <string name="events_tab_done">Tamamlanan (%d)</string>
+    <string name="events_active_empty">Yaklaşan olay yok.</string>
+    <string name="events_done_empty">Henüz tamamlanan olay yok.</string>
     <string name="event_add">Olay ekle</string>
     <string name="event_edit">Olayı düzenle</string>
     <string name="event_saved">Olay kaydedildi</string>
@@ -131,7 +134,6 @@
     <string name="event_delete_title">Olay silinsin mi?</string>
     <string name="event_delete_message">Bu olay kalıcı olarak silinir.</string>
     <string name="cd_event_complete">Tamamlandı olarak işaretle</string>
-    <!-- Olay satırı alt yazısı: tarih ve durum -->
     <string name="event_summary">%1$s · %2$s</string>
     <string name="event_done">Tamamlandı</string>
     <string name="event_today">Bugün</string>
@@ -144,7 +146,7 @@
         <item quantity="other">%d gün gecikti</item>
     </plurals>
 
-    <!-- OLAY FORMU -->
+    <!-- EVENT FORM -->
     <string name="hint_event_type">Olay türü</string>
     <string name="hint_event_title">Başlık</string>
     <string name="hint_event_date">Tarih</string>
@@ -154,7 +156,6 @@
     <string name="err_event_title_empty">Olaya bir başlık yaz</string>
     <string name="err_event_date_empty">Tarihi seç</string>
 
-    <!-- HAZIR AŞI LİSTELERİ (türe göre) -->
     <string-array name="vaccines_dog">
         <item>Karma aşı</item>
         <item>Kuduz</item>
@@ -181,9 +182,131 @@
         <item>İç parazit</item>
     </string-array>
 
-    <!-- TAKVİM -->
+    <!-- CALENDAR -->
     <string name="calendar_day_empty">Bu gün için olay yok.</string>
     <string name="calendar_empty">Henüz olay yok. Olayları hayvanın sayfasından ekleyebilirsin.</string>
     <string name="cd_month_prev">Önceki ay</string>
     <string name="cd_month_next">Sonraki ay</string>
+
+    <string name="nav_today">Bugün</string>
+    <string name="nav_settings">Ayarlar</string>
+
+    <!-- NOTIFICATIONS -->
+    <string name="notify_channel">Hatırlatmalar</string>
+    <string name="notify_channel_description">Aşı, kontrol ve günlük görev hatırlatmaları</string>
+    <string name="notify_event_due">Zamanı geldi: %1$s</string>
+    <string name="notify_task">Bugünkü görev zamanı</string>
+    <string name="notify_task_soon">%1$s zamanına 1 saat kaldı (%2$s)</string>
+    <string name="notify_event_soon">%1$s için 1 saat kaldı (%2$s)</string>
+    <string name="daily_morning_title">Günaydın!</string>
+    <plurals name="daily_morning_text">
+        <item quantity="one">Bugün %1$d görev var: %2$s</item>
+        <item quantity="other">Bugün %1$d görev var: %2$s</item>
+    </plurals>
+    <string name="daily_memory_title">%1$s ile bir anı ekle</string>
+    <string name="daily_memory_first">Henüz hiç anısı yok. İlk fotoğrafı çekmeye ne dersin?</string>
+    <plurals name="daily_memory_text">
+        <item quantity="one">Son anı %d gün önce eklendi. Bugün bir fotoğraf çekmeye ne dersin?</item>
+        <item quantity="other">Son anı %d gün önce eklendi. Bugün bir fotoğraf çekmeye ne dersin?</item>
+    </plurals>
+    <plurals name="daily_evening_left_title">
+        <item quantity="one">Bugün %d görev kaldı</item>
+        <item quantity="other">Bugün %d görev kaldı</item>
+    </plurals>
+    <string name="daily_evening_left_text">%1$s. İşaretlemeyi unutma, seri bozulmasın.</string>
+    <string name="daily_evening_done_title">Bugünkü görevler tamam</string>
+    <string name="daily_evening_done_text">Harika iş! Yarın da devam.</string>
+
+    <!-- TODAY -->
+    <string name="today_progress">%1$d / %2$d tamamlandı</string>
+    <plurals name="today_streak">
+        <item quantity="one">%d günlük seri</item>
+        <item quantity="other">%d günlük seri</item>
+    </plurals>
+    <string name="today_streak_hint">Bir günün tüm görevlerini bitirince seri bir artar.</string>
+    <string name="today_section_tasks">Hatırlatıcılarım</string>
+    <string name="cd_task_done">Tamamlandı</string>
+    <string name="task_food">Mama</string>
+    <string name="task_water">Su</string>
+    <string name="task_walk">Yürüyüş</string>
+    <string name="task_groom">Tüy bakımı</string>
+    <string name="task_play">Oyun zamanı</string>
+    <string name="task_info">Her gün %1$s</string>
+    <string name="task_time_hint">Her gün bu saatte hatırlatılır</string>
+    <string name="cd_task_active">Görevi aç ya da kapat</string>
+
+    <!-- SETTINGS -->
+    <string name="settings_account">Hesap</string>
+    <string name="settings_warn_days">Uyarı eşiği</string>
+    <string name="settings_warn_days_hint">Olaya bu kadar gün kala kart sarıya döner ve hatırlatma gelir.</string>
+    <string name="settings_notifications">Bildirimler</string>
+    <string name="settings_notifications_hint">Olay ve görev hatırlatmaları</string>
+    <string name="settings_notifications_denied">Bildirim izni verilmedi. Telefonun ayarlarından açabilirsin.</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_system">Sistem</string>
+    <string name="theme_light">Açık</string>
+    <string name="theme_dark">Koyu</string>
+    <string name="settings_language">Dil</string>
+    <string name="settings_language_value">Türkçe</string>
+    <plurals name="days_count">
+        <item quantity="one">%d gün</item>
+        <item quantity="other">%d gün</item>
+    </plurals>
+
+    <!-- MEMORIES -->
+    <string name="memories_title">Anılar</string>
+    <string name="memories_all">Tümü</string>
+    <string name="memories_empty">Henüz anı yok. Fotoğraflı ilk anıyı ekle.</string>
+    <string name="memory_add">Yeni anı</string>
+    <string name="memory_photo">Anı fotoğrafı</string>
+    <string name="memory_photo_hint">Fotoğraf çek ya da galeriden seç</string>
+    <string name="memory_camera">Kamera</string>
+    <string name="memory_gallery">Galeri</string>
+    <string name="pet_photo_remove">Fotoğrafı kaldır</string>
+    <string name="memory_note">Not</string>
+    <string name="memory_saved">Anı kaydedildi</string>
+    <string name="memory_deleted">Anı silindi</string>
+    <string name="memory_delete_title">Anı silinsin mi?</string>
+    <string name="memory_delete_message">Fotoğraf ve not telefondan silinir.</string>
+    <string name="err_memory_photo">Bir fotoğraf seç</string>
+    <string name="err_memory_note_empty">Anıya kısa bir not yaz</string>
+    <string name="err_photo">Fotoğraf okunamadı, başka bir fotoğraf dene.</string>
+
+    <!-- SHARE -->
+    <string name="share_summary">Bakım özetini paylaş</string>
+    <string name="share_heading">%1$s bakım özeti</string>
+    <string name="share_upcoming">Bekleyen:</string>
+    <string name="share_done">Yapılanlar:</string>
+    <string name="share_footer">PawBook ile paylaşıldı</string>
+
+    <!-- VETS -->
+    <string name="nav_vets">Veteriner</string>
+    <string name="vets_title">Yakındaki veterinerler</string>
+    <string name="vets_subtitle">Bulunduğun yere 3 km içinde</string>
+    <string name="vets_location_unknown">Konum bulunamadı</string>
+    <string name="vets_location_no_permission">Konum izni yok</string>
+    <string name="vets_refresh">Konumu yenile</string>
+    <string name="vets_permission">Yakındaki veterinerleri görmek için konum izni gerekiyor. Yalnızca şu anki konumun kullanılır, kaydedilmez.</string>
+    <string name="vets_permission_button">Konum izni ver</string>
+    <string name="vets_locating">Konum alınıyor…</string>
+    <string name="vets_searching">Veterinerler aranıyor… Bu yarım dakika kadar sürebilir.</string>
+    <string name="vets_no_location">Konum alınamadı. Konum servisinin açık olduğundan emin olup tekrar dene.</string>
+    <string name="vets_empty">Yakınında kayıtlı veteriner bulunamadı.</string>
+    <string name="vets_error">Veterinerler yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.</string>
+    <string name="vets_retry">Tekrar dene</string>
+    <string name="vets_unnamed">Adı bilinmeyen veteriner</string>
+    <string name="cd_open_map">Haritada aç</string>
+    <string name="vets_no_map">Harita uygulaması bulunamadı.</string>
+    <string name="distance_m">%1$d m</string>
+    <string name="distance_km">%1$s km</string>
+
+    <string name="widget_label">Hayvan kartı</string>
+    <string name="widget_description">Seçtiğin hayvanın en yakın olayını ve kaç gün kaldığını gösterir.</string>
+    <string name="widget_config_title">Hayvan seç</string>
+    <string name="widget_config_hint">Widget bu hayvanın en yakın olayını gösterecek.</string>
+    <string name="widget_config_empty">Önce uygulamada bir hayvan ekle.</string>
+    <string name="widget_no_event">Yaklaşan olay yok</string>
+    <string name="widget_signed_out">PawBook\'a giriş yap</string>
+    <string name="widget_pet_missing">Hayvan bulunamadı. Dokunup yeni bir hayvan seç.</string>
+    <string name="widget_late">Gecikti</string>
 </resources>

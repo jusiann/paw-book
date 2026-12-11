@@ -9,30 +9,22 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.TimePicker;
 
 import androidx.appcompat.app.AlertDialog;
 
 import com.google.android.material.button.MaterialButton;
 import com.jusiann.pawbook.R;
 
-/**
- * Uygulamanın ortak onay penceresi.
- * AlertDialog'un içine kendi tasarımımızı (dialog_confirm.xml) koyar: ortalı simge, büyük başlık, açıklama, iki buton.
- * Çıkış, silme gibi geri alınamayan işlemlerden önce kullanılır.
- */
-public final class AppDialog {
+import java.util.function.BiConsumer;
 
-    // Geniş ekranlarda pencere bundan daha geniş olmaz
+public final class AppDialog {
     private static final int MAX_WIDTH_DP = 400;
     private static final int SIDE_MARGIN_DP = 24;
 
     private AppDialog() {
     }
 
-    /**
-     * Onay penceresi açar. Onay butonuna basılırsa onConfirm çalışır, vazgeçince pencere kapanır.
-     * iconRes 0 verilirse simge gösterilmez.
-     */
     public static void confirm(Activity activity, int iconRes, int titleRes, int messageRes, int confirmRes,
                                Runnable onConfirm) {
         View view = LayoutInflater.from(activity).inflate(R.layout.dialog_confirm, null);
@@ -60,9 +52,39 @@ public final class AppDialog {
             onConfirm.run();
         });
 
+        show(activity, dialog);
+    }
+
+    // TIME PICKER
+    public static void pickTime(Activity activity, int iconRes, String title, int hour, int minute,
+                                BiConsumer<Integer, Integer> onPicked) {
+        View view = LayoutInflater.from(activity).inflate(R.layout.dialog_time, null);
+        ImageView ivIcon = view.findViewById(R.id.ivDialogIcon);
+        TextView tvTitle = view.findViewById(R.id.tvDialogTitle);
+        TimePicker picker = view.findViewById(R.id.timePicker);
+        MaterialButton btnCancel = view.findViewById(R.id.btnDialogCancel);
+        MaterialButton btnSave = view.findViewById(R.id.btnDialogConfirm);
+
+        ivIcon.setImageResource(iconRes);
+        tvTitle.setText(title);
+        picker.setIs24HourView(true);
+        picker.setHour(hour);
+        picker.setMinute(minute);
+
+        AlertDialog dialog = new AlertDialog.Builder(activity, R.style.ThemeOverlay_PawBook_Dialog)
+                .setView(view)
+                .create();
+        btnCancel.setOnClickListener(e -> dialog.dismiss());
+        btnSave.setOnClickListener(e -> {
+            dialog.dismiss();
+            onPicked.accept(picker.getHour(), picker.getMinute());
+        });
+        show(activity, dialog);
+    }
+
+    private static void show(Activity activity, AlertDialog dialog) {
         dialog.show();
 
-        // Kartın köşeleri görünsün diye pencere zemini şeffaf, genişlik ekrana göre ayarlanır
         Window window = dialog.getWindow();
         if (window != null) {
             window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));

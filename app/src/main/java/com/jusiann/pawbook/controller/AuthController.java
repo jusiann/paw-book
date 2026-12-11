@@ -7,35 +7,39 @@ import com.jusiann.pawbook.data.SessionStore;
 import com.jusiann.pawbook.data.SupabaseClient;
 import com.jusiann.pawbook.data.SupabaseClient.Response;
 import com.jusiann.pawbook.model.User;
+import com.jusiann.pawbook.notification.NotificationScheduler;
 import com.jusiann.pawbook.util.ErrorMessages;
+import com.jusiann.pawbook.util.PetPhotos;
+import com.jusiann.pawbook.util.Photos;
+import com.jusiann.pawbook.widget.PetWidgetProvider;
 
 import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.IOException;
+import java.net.HttpURLConnection;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
-/**
- * Kayıt, giriş, oturum yenileme ve çıkış (Supabase Auth).
- * Sonuçlar arayüz thread'inde teslim edilir; hata olursa gösterilecek mesajın kaynak id'si verilir.
- */
 public class AuthController extends BaseController {
-
+    private static final long DEFAULT_EXPIRES_IN_SECONDS = 3600;
     private final SessionStore session;
     private final LocalDatabase database;
+    private final NotificationScheduler reminders;
+    private final Context context;
 
     public AuthController(Context context) {
+        this.context = context.getApplicationContext();
         session = new SessionStore(context);
         database = LocalDatabase.getInstance(context);
+        reminders = new NotificationScheduler(context);
     }
 
     public User getCurrentUser() {
         return session.getUser();
     }
 
-    // KAYIT
-    /** onSuccess'e true gelirse oturum açıldı, false gelirse kullanıcının giriş yapması gerekiyor (e-posta onayı açıksa). */
+    // REGISTER
     public void register(String name, String email, String password, Consumer<Boolean> onSuccess, IntConsumer onError) {
         runInBackground(() -> {
             try {
@@ -59,7 +63,7 @@ public class AuthController extends BaseController {
         });
     }
 
-    // GİRİŞ
+    // SIGN IN
     public void login(String email, String password, Runnable onSuccess, IntConsumer onError) {
         runInBackground(() -> {
             try {
@@ -79,15 +83,13 @@ public class AuthController extends BaseController {
         });
     }
 
-    // OTURUMU GERİ YÜKLE
-    /** Açılışta çağrılır. onResult'a oturum geçerliyse true gelir. */
+    // RESTORE SESSION
     public void restoreSession(Consumer<Boolean> onResult) {
         runInBackground(() -> {
             boolean loggedIn;
             try {
                 loggedIn = getValidToken() != null;
             } catch (IOException e) {
-                // İnternet yoksa kayıtlı oturumla devam edilir, ekranlar yerel veriyi gösterir
                 loggedIn = session.hasSession();
             } catch (JSONException e) {
                 loggedIn = false;
@@ -97,25 +99,25 @@ public class AuthController extends BaseController {
         });
     }
 
-    // ÇIKIŞ
+    // SIGN OUT
     public void logout(Runnable onDone) {
         runInBackground(() -> {
             try {
                 if (session.hasSession())
                     SupabaseClient.request("POST", SupabaseClient.AUTH_LOGOUT, null, session.getAccessToken());
-            } catch (IOException ignored) {
-                // Sunucuya ulaşılamasa da telefondaki oturum silinir
-            }
+            } catch (IOException ignored) { }
+            reminders.cancelAll();
             session.clear();
+            session.clearDataOwner();
             database.clear();
+            Photos.deleteAll(context);
+            PetPhotos.deleteAll(context);
+            PetWidgetProvider.updateAll(context);
             runOnMain(onDone);
         });
     }
 
-    /**
-     * Geçerli erişim anahtarını döndürür, süresi dolduysa önce yeniler. Arka planda çağrılmalı.
-     * Oturum yoksa ya da yenilenemiyorsa null döner.
-     */
+    // TOKEN
     String getValidToken() throws IOException, JSONException {
         if (!session.hasSession())
             return null;
@@ -124,6 +126,8 @@ public class AuthController extends BaseController {
 
         JSONObject body = new JSONObject().put("refresh_token", session.getRefreshToken());
         Response response = SupabaseClient.request("POST", SupabaseClient.AUTH_REFRESH, body.toString(), null);
+        if (response.code >= HttpURLConnection.HTTP_INTERNAL_ERROR)
+            throw new IOException("Auth server error " + response.code);
         if (!response.isSuccessful()) {
             session.clear();
             return null;
@@ -132,9 +136,16 @@ public class AuthController extends BaseController {
         return session.getAccessToken();
     }
 
-    /** Yeni giriş: önceki hesabın yerel verisi kalmasın diye yerel kopya temizlenir. */
+    // SESSION
     private void startSession(JSONObject json) throws JSONException {
-        database.clear();
+        String userId = json.getJSONObject("user").getString("id");
+        if (!userId.equals(session.getDataOwnerId())) {
+            reminders.cancelAll();
+            database.clear();
+            Photos.deleteAll(context);
+            PetPhotos.deleteAll(context);
+            session.setDataOwnerId(userId);
+        }
         saveSession(json);
     }
 
@@ -146,8 +157,8 @@ public class AuthController extends BaseController {
                 userJson.optString("email", ""),
                 metadata != null ? metadata.optString("name", "") : "");
 
-        long now = System.currentTimeMillis() / 1000;
-        long expiresAt = json.optLong("expires_at", now + json.optLong("expires_in", 3600));
+        long expiresAt = json.optLong("expires_at",
+                SessionStore.nowSeconds() + json.optLong("expires_in", DEFAULT_EXPIRES_IN_SECONDS));
         session.save(json.getString("access_token"), json.getString("refresh_token"), expiresAt, user);
     }
 }

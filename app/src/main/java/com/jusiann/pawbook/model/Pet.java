@@ -1,31 +1,21 @@
 package com.jusiann.pawbook.model;
 
-/**
- * Evcil hayvan. id Supabase'den gelir; henüz kaydedilmemiş hayvanda 0'dır.
- */
-public class Pet {
-
-    private final long id;
+public class Pet extends Record {
     private final String name;
     private final Species species;
     private final String breed;
-    // yyyy-MM-dd
     private final String birthDate;
     private final double weight;
     private final String note;
 
     public Pet(long id, String name, Species species, String breed, String birthDate, double weight, String note) {
-        this.id = id;
+        super(id);
         this.name = name;
         this.species = species;
         this.breed = breed;
         this.birthDate = birthDate;
         this.weight = weight;
         this.note = note;
-    }
-
-    public long getId() {
-        return id;
     }
 
     public String getName() {
@@ -50,5 +40,10 @@ public class Pet {
 
     public String getNote() {
         return note;
+    }
+
+    @Override
+    public String toString() {
+        return super.toString() + " " + name;
     }
 }

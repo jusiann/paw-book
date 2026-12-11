@@ -2,11 +2,7 @@ package com.jusiann.pawbook.model;
 
 import com.jusiann.pawbook.R;
 
-/**
- * Hayvan türleri. Veritabanında İngilizce kod (DOG, CAT...) tutulur, ekranda çevrilmiş adı gösterilir.
- */
-public enum Species {
-
+public enum Species implements Labeled {
     DOG(R.string.species_dog, R.drawable.ic_species_dog, R.array.vaccines_dog),
     CAT(R.string.species_cat, R.drawable.ic_species_cat, R.array.vaccines_cat),
     BIRD(R.string.species_bird, R.drawable.ic_species_bird, R.array.vaccines_bird),
@@ -15,7 +11,6 @@ public enum Species {
 
     private final int labelRes;
     private final int iconRes;
-    // Türün hazır aşı listesi (string-array). Balıkta aşı olmadığı için 0
     private final int vaccinesRes;
 
     Species(int labelRes, int iconRes, int vaccinesRes) {
@@ -24,6 +19,7 @@ public enum Species {
         this.vaccinesRes = vaccinesRes;
     }
 
+    @Override
     public int getLabelRes() {
         return labelRes;
     }
@@ -36,7 +32,6 @@ public enum Species {
         return vaccinesRes;
     }
 
-    /** Veritabanındaki kodu türe çevirir. Bilinmeyen kod gelirse köpek kabul edilir. */
     public static Species fromCode(String code) {
         try {
             return valueOf(code);

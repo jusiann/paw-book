@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Alt menü simge ve yazı rengi: seçili sekme koyu, diğerleri soluk -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:color="@color/ink" android:state_checked="true" />
     <item android:color="@color/ink_hint" />

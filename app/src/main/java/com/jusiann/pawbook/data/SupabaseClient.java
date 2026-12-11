@@ -11,14 +11,8 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
-/**
- * Supabase'e HttpURLConnection ile istek atan tek yer.
- * Adres ve publishable key local.properties'ten BuildConfig'e gelir.
- * Bağlantı kurulamazsa IOException fırlatır; sunucunun hata yanıtları (4xx, 5xx) Response içinde döner.
- */
 public final class SupabaseClient {
-
-    // UÇ NOKTALAR
+    // ENDPOINTS
     public static final String AUTH_SIGNUP = "/auth/v1/signup";
     public static final String AUTH_LOGIN = "/auth/v1/token?grant_type=password";
     public static final String AUTH_REFRESH = "/auth/v1/token?grant_type=refresh_token";
@@ -28,9 +22,7 @@ public final class SupabaseClient {
 
     private static final int TIMEOUT_MS = 15000;
 
-    /** Sunucunun yanıtı: HTTP durum kodu ve gövde. */
     public static final class Response {
-
         public final int code;
         public final String body;
 
@@ -40,17 +32,13 @@ public final class SupabaseClient {
         }
 
         public boolean isSuccessful() {
-            return code >= 200 && code < 300;
+            return code >= HttpURLConnection.HTTP_OK && code < HttpURLConnection.HTTP_MULT_CHOICE;
         }
     }
 
     private SupabaseClient() {
     }
 
-    /**
-     * İstek atar ve yanıtı döndürür. Arayüz thread'inde çağrılmamalı.
-     * accessToken null ise istek girişsiz (yalnızca apikey ile) gider.
-     */
     public static Response request(String method, String path, String jsonBody, String accessToken)
             throws IOException {
         HttpURLConnection connection = (HttpURLConnection) new URL(BuildConfig.SUPABASE_URL + path).openConnection();
@@ -66,7 +54,6 @@ public final class SupabaseClient {
             if (jsonBody != null) {
                 connection.setDoOutput(true);
                 connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
-                // Ekleme ve güncellemede Supabase kaydedilen satırı geri döndürsün
                 connection.setRequestProperty("Prefer", "return=representation");
                 try (OutputStream output = connection.getOutputStream()) {
                     output.write(jsonBody.getBytes(StandardCharsets.UTF_8));
@@ -74,7 +61,7 @@ public final class SupabaseClient {
             }
 
             int code = connection.getResponseCode();
-            InputStream stream = code >= 400 ? connection.getErrorStream() : connection.getInputStream();
+            InputStream stream = code >= HttpURLConnection.HTTP_BAD_REQUEST ? connection.getErrorStream() : connection.getInputStream();
             return new Response(code, readAll(stream));
         } finally {
             connection.disconnect();

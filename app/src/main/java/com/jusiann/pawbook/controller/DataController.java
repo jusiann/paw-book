@@ -6,31 +6,27 @@ import com.jusiann.pawbook.R;
 import com.jusiann.pawbook.data.LocalDatabase;
 import com.jusiann.pawbook.data.SupabaseClient;
 import com.jusiann.pawbook.data.SupabaseClient.Response;
+import com.jusiann.pawbook.notification.NotificationScheduler;
 import com.jusiann.pawbook.util.ErrorMessages;
+import com.jusiann.pawbook.widget.PetWidgetProvider;
 
 import org.json.JSONException;
 
 import java.io.IOException;
 import java.util.function.IntConsumer;
 
-/**
- * Supabase tablolarıyla çalışan controller'ların (hayvan, olay) ortak tabanı:
- * giriş yapan kullanıcının anahtarıyla istek atar, yerel kopyaya erişim sağlar.
- */
 abstract class DataController extends BaseController {
-
     protected final LocalDatabase database;
+    protected final NotificationScheduler reminders;
     private final AuthController authController;
+    protected final Context appContext;
 
     DataController(Context context) {
+        appContext = context.getApplicationContext();
         authController = new AuthController(context);
         database = LocalDatabase.getInstance(context);
+        reminders = new NotificationScheduler(context);
     }
-
-    /**
-     * Girişli istek atar. Arka planda çağrılmalı.
-     * Oturum yoksa ya da sunucu hata döndürürse onError'ı çağırır ve null döner; çağıran yalnızca null'a bakar.
-     */
     protected Response send(String method, String path, String jsonBody, IntConsumer onError)
             throws IOException, JSONException {
         String token = authController.getValidToken();
@@ -44,5 +40,9 @@ abstract class DataController extends BaseController {
             return null;
         }
         return response;
+    }
+
+    protected void refreshWidgets() {
+        PetWidgetProvider.updateAll(appContext);
     }
 }

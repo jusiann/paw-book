@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Hayvan ekle / düzenle formu (aynı ekran, düzenlemede alanlar dolu gelir) -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -7,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
-    tools:context=".view.PetFormActivity">
+    tools:context=".view.pet.PetFormActivity">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -33,6 +32,56 @@
             android:textAppearance="@style/TextAppearance.PawBook.Display"
             tools:text="Hayvan ekle" />
 
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/ivPetPhoto"
+            android:layout_width="120dp"
+            android:layout_height="120dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="@dimen/space_l"
+            android:contentDescription="@null"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.PawBook.AvatarLarge"
+            app:tint="@color/ink"
+            tools:src="@drawable/ic_species_dog" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_m"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnPhotoCamera"
+                style="@style/Widget.PawBook.Button.Secondary"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/memory_camera"
+                app:icon="@drawable/ic_camera"
+                app:iconGravity="textStart" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnPhotoGallery"
+                style="@style/Widget.PawBook.Button.Secondary"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:text="@string/memory_gallery"
+                app:icon="@drawable/ic_image"
+                app:iconGravity="textStart" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPhotoRemove"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:text="@string/pet_photo_remove"
+            android:textColor="@color/status_bad"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/tilName"
             android:layout_width="match_parent"
@@ -49,7 +98,7 @@
                 android:maxLength="40" />
         </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- TÜR -->
+        <!-- SPECIES -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -58,7 +107,6 @@
             android:text="@string/hint_species"
             android:textAppearance="@style/TextAppearance.PawBook.Caption" />
 
-        <!-- TÜR KARTLARI: her tür simgesiyle görünür, koddan doldurulur -->
         <LinearLayout
             android:id="@+id/speciesOptions"
             android:layout_width="match_parent"
@@ -82,7 +130,6 @@
                 android:maxLength="40" />
         </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- Doğum tarihi elle yazılmaz, dokununca tarih seçici açılır -->
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/tilBirthDate"
             android:layout_width="match_parent"

@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Hayvan detayı: bilgiler, not, düzenle ve sil -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -7,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
-    tools:context=".view.PetDetailActivity">
+    tools:context=".view.pet.PetDetailActivity">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -17,21 +16,35 @@
         android:paddingTop="@dimen/space_s"
         android:paddingBottom="@dimen/space_l">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnBack"
-            style="@style/Widget.PawBook.IconButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:contentDescription="@string/cd_back"
-            app:icon="@drawable/ic_arrow_back" />
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
 
-        <!-- BAŞLIK: tür simgesi, ad -->
-        <ImageView
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnBack"
+                style="@style/Widget.PawBook.IconButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/cd_back"
+                app:icon="@drawable/ic_arrow_back" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnShare"
+                style="@style/Widget.PawBook.IconButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:contentDescription="@string/share_summary"
+                app:icon="@drawable/ic_share" />
+        </FrameLayout>
+
+        <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/ivSpecies"
-            android:layout_width="136dp"
-            android:layout_height="136dp"
+            android:layout_width="@dimen/detail_icon"
+            android:layout_height="@dimen/detail_icon"
             android:layout_gravity="center_horizontal"
             android:contentDescription="@null"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.PawBook.AvatarLarge"
             app:tint="@color/ink"
             tools:src="@drawable/ic_species_cat" />
 
@@ -44,7 +57,7 @@
             android:textAppearance="@style/TextAppearance.PawBook.Display"
             tools:text="Pamuk" />
 
-        <!-- BİLGİLER -->
+        <!-- DETAILS -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -153,7 +166,6 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- NOT (boşsa gizlenir) -->
         <LinearLayout
             android:id="@+id/noteCard"
             android:layout_width="match_parent"
@@ -179,7 +191,59 @@
                 android:textColor="@color/ink" />
         </LinearLayout>
 
-        <!-- OLAYLAR -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_l"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/memories_title"
+                android:textAppearance="@style/TextAppearance.PawBook.Headline" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAllMemories"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/memories_all"
+                android:textColor="@color/ink_muted" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAddMemory"
+                style="@style/Widget.PawBook.IconButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/memory_add"
+                app:icon="@drawable/ic_add" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvMemoriesEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:text="@string/memories_empty"
+            android:textAppearance="@style/TextAppearance.PawBook.Caption"
+            android:visibility="gone" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvMemories"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_s"
+            android:clipToPadding="false"
+            android:nestedScrollingEnabled="false"
+            android:orientation="horizontal"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+            tools:itemCount="3"
+            tools:listitem="@layout/item_memory_thumb" />
+
+        <!-- EVENTS -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -203,6 +267,13 @@
                 app:icon="@drawable/ic_add" />
         </LinearLayout>
 
+        <com.jusiann.pawbook.view.common.SegmentedSwitch
+            android:id="@+id/eventFilter"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_s"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/tvEventsEmpty"
             android:layout_width="match_parent"
@@ -212,7 +283,6 @@
             android:textAppearance="@style/TextAppearance.PawBook.Caption"
             android:visibility="gone" />
 
-        <!-- Sayfa zaten kaydığı için liste kendi içinde kaymaz -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvEvents"
             android:layout_width="match_parent"
@@ -222,7 +292,7 @@
             tools:itemCount="2"
             tools:listitem="@layout/item_event" />
 
-        <!-- İŞLEMLER -->
+        <!-- ACTIONS -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

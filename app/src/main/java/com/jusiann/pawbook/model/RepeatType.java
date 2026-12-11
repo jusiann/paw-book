@@ -6,11 +6,7 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 
-/**
- * Olayın tekrarı. Tekrarlı bir olay tamamlanınca bir sonraki tarihe yenisi oluşturulur.
- */
-public enum RepeatType {
-
+public enum RepeatType implements Labeled {
     NONE(R.string.repeat_none),
     DAILY(R.string.repeat_daily),
     WEEKLY(R.string.repeat_weekly),
@@ -22,11 +18,11 @@ public enum RepeatType {
         this.labelRes = labelRes;
     }
 
+    @Override
     public int getLabelRes() {
         return labelRes;
     }
 
-    /** Verilen zamandan bir sonraki tekrarın zamanı (milisaniye). NONE için aynı değer döner. */
     public long next(long millis) {
         ZonedDateTime time = Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault());
         switch (this) {

@@ -7,17 +7,15 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.IOException;
+import java.net.HttpURLConnection;
 import java.net.SocketTimeoutException;
 
-/**
- * Hataları kullanıcıya gösterilecek mesaja (strings.xml kaynağına) çevirir.
- */
 public final class ErrorMessages {
+    private static final int HTTP_TOO_MANY_REQUESTS = 429;
 
     private ErrorMessages() {
     }
 
-    /** Bağlantı ve ayrıştırma hataları. */
     public static int of(Exception error) {
         if (error instanceof SocketTimeoutException)
             return R.string.err_timeout;
@@ -26,16 +24,12 @@ public final class ErrorMessages {
         return R.string.err_unknown;
     }
 
-    /**
-     * Supabase'in hata yanıtı. Auth { error_code, msg }, REST { code, message } biçiminde döner.
-     */
     public static int of(Response response) {
         String code = "";
         try {
             JSONObject json = new JSONObject(response.body);
             code = json.optString("error_code", json.optString("error", ""));
         } catch (JSONException ignored) {
-            // Gövde JSON değilse durum koduna bakılır
         }
 
         switch (code) {
@@ -52,9 +46,9 @@ public final class ErrorMessages {
             default:
                 break;
         }
-        if (response.code == 429)
+        if (response.code == HTTP_TOO_MANY_REQUESTS)
             return R.string.err_rate_limit;
-        if (response.code == 401)
+        if (response.code == HttpURLConnection.HTTP_UNAUTHORIZED)
             return R.string.err_session_expired;
         return R.string.err_unknown;
     }

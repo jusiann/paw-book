@@ -1,21 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- BOŞLUKLAR: 4'ün ve 8'in katları -->
     <dimen name="space_xs">4dp</dimen>
     <dimen name="space_s">8dp</dimen>
     <dimen name="space_m">16dp</dimen>
     <dimen name="space_l">24dp</dimen>
     <dimen name="space_xl">32dp</dimen>
     <dimen name="screen_padding">20dp</dimen>
+    <dimen name="grid_padding">14dp</dimen>
 
-    <!-- KÖŞE YARIÇAPLARI -->
+    <!-- CORNER RADII -->
     <dimen name="radius_input">16dp</dimen>
     <dimen name="radius_button">14dp</dimen>
     <dimen name="radius_card">24dp</dimen>
 
-    <!-- BOYUTLAR -->
+    <!-- SIZES -->
     <dimen name="button_height">56dp</dimen>
     <dimen name="logo_header">96dp</dimen>
     <dimen name="logo_splash">120dp</dimen>
     <dimen name="icon_button_size">48dp</dimen>
+    <dimen name="segment_size">44dp</dimen>
+    <dimen name="detail_icon">136dp</dimen>
+    <dimen name="memory_thumb">104dp</dimen>
+    <dimen name="memory_card">220dp</dimen>
 </resources>

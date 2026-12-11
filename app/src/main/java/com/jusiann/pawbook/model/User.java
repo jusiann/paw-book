@@ -1,10 +1,6 @@
 package com.jusiann.pawbook.model;
 
-/**
- * Giriş yapmış kullanıcı. Kimlik Supabase Auth'tan gelir.
- */
 public class User {
-
     private final String id;
     private final String email;
     private final String name;
@@ -27,7 +23,6 @@ public class User {
         return name;
     }
 
-    /** Ad boşsa e-postanın @ öncesini gösterir. */
     public String getDisplayName() {
         if (name != null && !name.isEmpty())
             return name;

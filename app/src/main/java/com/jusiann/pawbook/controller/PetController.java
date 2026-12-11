@@ -4,35 +4,31 @@ import android.content.Context;
 
 import com.jusiann.pawbook.data.SupabaseClient;
 import com.jusiann.pawbook.data.SupabaseClient.Response;
+import com.jusiann.pawbook.model.Event;
+import com.jusiann.pawbook.model.Memory;
 import com.jusiann.pawbook.model.Pet;
 import com.jusiann.pawbook.model.Species;
 import com.jusiann.pawbook.util.ErrorMessages;
+import com.jusiann.pawbook.util.PetPhotos;
+import com.jusiann.pawbook.util.Photos;
 
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
-/**
- * Hayvan işlemleri. Ekleme, güncelleme ve silme önce Supabase'e gider, başarılı olunca yerel kopya güncellenir.
- * Listeler yerel kopyadan okunur, böylece internet yokken de son veri görünür.
- */
 public class PetController extends DataController {
-
     public PetController(Context context) {
         super(context);
     }
 
-    // LİSTELEME
-    /**
-     * onLoaded iki kez çağrılabilir: önce yerel kopyayla (anında), sonra sunucudan gelen güncel listeyle.
-     * Sunucuya ulaşılamazsa onError çağrılır, ekranda yerel liste kalır.
-     */
+    // LOADING
     public void loadPets(Consumer<List<Pet>> onLoaded, IntConsumer onError) {
         runInBackground(() -> {
             List<Pet> cached = database.getPets();
@@ -46,6 +42,7 @@ public class PetController extends DataController {
                 for (int i = 0; i < rows.length(); i++)
                     pets.add(fromJson(rows.getJSONObject(i)));
                 database.replacePets(pets);
+                refreshWidgets();
                 runOnMain(() -> onLoaded.accept(pets));
             } catch (IOException | JSONException e) {
                 runOnMain(() -> onError.accept(ErrorMessages.of(e)));
@@ -53,7 +50,6 @@ public class PetController extends DataController {
         });
     }
 
-    /** Tek hayvanı yerel kopyadan okur. Bulunamazsa onLoaded'a null gelir. */
     public void getPet(long id, Consumer<Pet> onLoaded) {
         runInBackground(() -> {
             Pet pet = database.getPet(id);
@@ -61,19 +57,26 @@ public class PetController extends DataController {
         });
     }
 
-    // KAYDETME
-    /** id'si 0 olan hayvan eklenir, diğerleri güncellenir. onSaved'e sunucunun döndürdüğü kayıt gelir. */
+    // SAVE
     public void savePet(Pet pet, Consumer<Pet> onSaved, IntConsumer onError) {
+        savePet(pet, null, false, onSaved, onError);
+    }
+
+    public void savePet(Pet pet, File newPhoto, boolean removePhoto, Consumer<Pet> onSaved, IntConsumer onError) {
         runInBackground(() -> {
             try {
-                boolean isNew = pet.getId() == 0;
-                Response response = isNew
+                Response response = pet.isNew()
                         ? send("POST", SupabaseClient.PETS, toJson(pet).toString(), onError)
                         : send("PATCH", SupabaseClient.PETS + "?id=eq." + pet.getId(), toJson(pet).toString(), onError);
                 if (response == null)
                     return;
                 Pet saved = fromJson(new JSONArray(response.body).getJSONObject(0));
                 database.savePet(saved);
+                if (newPhoto != null)
+                    PetPhotos.attach(appContext, newPhoto, saved.getId());
+                else if (removePhoto)
+                    PetPhotos.remove(appContext, saved.getId());
+                refreshWidgets();
                 runOnMain(() -> onSaved.accept(saved));
             } catch (IOException | JSONException e) {
                 runOnMain(() -> onError.accept(ErrorMessages.of(e)));
@@ -81,13 +84,20 @@ public class PetController extends DataController {
         });
     }
 
-    // SİLME
+    // DELETE
     public void deletePet(long id, Runnable onDeleted, IntConsumer onError) {
         runInBackground(() -> {
             try {
                 if (send("DELETE", SupabaseClient.PETS + "?id=eq." + id, null, onError) == null)
                     return;
+                for (Event event : database.getEvents())
+                    if (event.getPetId() == id)
+                        reminders.cancelEvent(event.getId());
+                for (Memory memory : database.getMemories(id))
+                    Photos.delete(memory.getPhotoPath());
                 database.deletePet(id);
+                PetPhotos.remove(appContext, id);
+                refreshWidgets();
                 runOnMain(onDeleted);
             } catch (IOException | JSONException e) {
                 runOnMain(() -> onError.accept(ErrorMessages.of(e)));
@@ -95,9 +105,8 @@ public class PetController extends DataController {
         });
     }
 
-    // JSON DÖNÜŞÜMLERİ
+    // JSON
     private static JSONObject toJson(Pet pet) throws JSONException {
-        // user_id gönderilmez, Supabase giriş yapan kullanıcıdan kendisi doldurur
         return new JSONObject()
                 .put("name", pet.getName())
                 .put("species", pet.getSpecies().name())

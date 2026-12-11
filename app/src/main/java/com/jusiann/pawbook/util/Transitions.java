@@ -3,19 +3,23 @@ package com.jusiann.pawbook.util;
 import android.app.Activity;
 import android.content.Intent;
 import android.view.View;
+import android.animation.ObjectAnimator;
+import android.view.animation.AnimationUtils;
 import android.view.animation.DecelerateInterpolator;
+import android.view.animation.OvershootInterpolator;
+import android.widget.ProgressBar;
+
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.jusiann.pawbook.R;
+
+import java.util.HashSet;
+import java.util.Set;
 
 import androidx.core.app.ActivityOptionsCompat;
 import androidx.core.util.Pair;
 
-/**
- * Ekranlar arası geçişler.
- * Açılış → Giriş → Kayıt arasında logo ve uygulama adı aynı yerden kayarak geçer,
- * giriş sonrası ve çıkışta ekranlar yumuşakça belirir.
- */
 public final class Transitions {
-
-    // Ortak öğe adları, layout'lardaki android:transitionName ile aynı olmalı
     public static final String LOGO = "logo";
     public static final String WORDMARK = "wordmark";
 
@@ -23,11 +27,15 @@ public final class Transitions {
     private static final long REVEAL_DELAY_MS = 120;
     private static final long REVEAL_STAGGER_MS = 60;
     private static final int REVEAL_OFFSET_DP = 24;
+    private static final long PROGRESS_DURATION_MS = 450;
+    private static final Set<String> REVEALED = new HashSet<>();
+    private static final long POP_DURATION_MS = 260;
+    private static final float POP_SCALE = 0.7f;
+    private static final float POP_OVERSHOOT = 3f;
 
     private Transitions() {
     }
 
-    /** Logo ve adı ortak öğe olarak taşıyarak yeni ekranı açar. */
     @SuppressWarnings("unchecked")
     public static void startWithLogo(Activity from, Intent intent, View logo, View wordmark) {
         ActivityOptionsCompat options = ActivityOptionsCompat.makeSceneTransitionAnimation(from,
@@ -36,15 +44,23 @@ public final class Transitions {
         from.startActivity(intent, options.toBundle());
     }
 
-    /** Yeni ekranı solarak açar. Giriş sonrası ana ekrana geçişte ve çıkışta kullanılır. */
     public static void startWithFade(Activity from, Intent intent) {
         ActivityOptionsCompat options = ActivityOptionsCompat.makeCustomAnimation(from,
                 android.R.anim.fade_in, android.R.anim.fade_out);
         from.startActivity(intent, options.toBundle());
     }
 
-    /** Görünümleri sırayla, hafifçe aşağıdan yukarı kayarak gösterir. */
+    public static void revealOnce(Object screen, RecyclerView list, View... views) {
+        if (!REVEALED.add(screen.getClass().getName()))
+            return;
+        revealUp(views);
+        if (list != null)
+            list.setLayoutAnimation(AnimationUtils.loadLayoutAnimation(list.getContext(), R.anim.list_reveal));
+    }
+
     public static void revealUp(View... views) {
+        if (views.length == 0)
+            return;
         float offset = REVEAL_OFFSET_DP * views[0].getResources().getDisplayMetrics().density;
         long delay = REVEAL_DELAY_MS;
         for (View view : views) {
@@ -59,5 +75,19 @@ public final class Transitions {
                     .start();
             delay += REVEAL_STAGGER_MS;
         }
+    }
+
+    // SMALL EFFECTS
+    public static void animateProgress(ProgressBar bar, int to) {
+        ObjectAnimator.ofInt(bar, "progress", bar.getProgress(), to)
+                .setDuration(PROGRESS_DURATION_MS)
+                .start();
+    }
+
+    public static void pop(View view) {
+        view.setScaleX(POP_SCALE);
+        view.setScaleY(POP_SCALE);
+        view.animate().scaleX(1f).scaleY(1f).setDuration(POP_DURATION_MS)
+                .setInterpolator(new OvershootInterpolator(POP_OVERSHOOT)).start();
     }
 }

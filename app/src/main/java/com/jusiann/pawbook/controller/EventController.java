@@ -2,6 +2,7 @@ package com.jusiann.pawbook.controller;
 
 import android.content.Context;
 
+import com.jusiann.pawbook.R;
 import com.jusiann.pawbook.data.SupabaseClient;
 import com.jusiann.pawbook.data.SupabaseClient.Response;
 import com.jusiann.pawbook.model.Event;
@@ -21,21 +22,14 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
-/**
- * Olay işlemleri. Hayvanlarda olduğu gibi yazma önce Supabase'e gider, sonra yerel kopya güncellenir;
- * listeler yerel kopyadan okunur.
- */
 public class EventController extends DataController {
+    private static final Object COMPLETE_LOCK = new Object();
 
     public EventController(Context context) {
         super(context);
     }
 
-    // LİSTELEME
-    /**
-     * Tüm olaylar, zamana göre sıralı. onLoaded iki kez çağrılabilir: önce yerel kopyayla, sonra güncel listeyle.
-     * Sunucuya ulaşılamazsa onError çağrılır, ekranda yerel liste kalır.
-     */
+    // LOADING
     public void loadEvents(Consumer<List<Event>> onLoaded, IntConsumer onError) {
         runInBackground(() -> {
             List<Event> cached = database.getEvents();
@@ -49,6 +43,9 @@ public class EventController extends DataController {
                 for (int i = 0; i < rows.length(); i++)
                     events.add(fromJson(rows.getJSONObject(i)));
                 database.replaceEvents(events);
+                refreshWidgets();
+                for (Event event : events)
+                    reminders.syncEvent(event);
                 runOnMain(() -> onLoaded.accept(events));
             } catch (IOException | JSONException e) {
                 runOnMain(() -> onError.accept(ErrorMessages.of(e)));
@@ -56,7 +53,6 @@ public class EventController extends DataController {
         });
     }
 
-    /** Tek olayı yerel kopyadan okur. Bulunamazsa onLoaded'a null gelir. */
     public void getEvent(long id, Consumer<Event> onLoaded) {
         runInBackground(() -> {
             Event event = database.getEvent(id);
@@ -64,8 +60,7 @@ public class EventController extends DataController {
         });
     }
 
-    // KAYDETME
-    /** id'si 0 olan olay eklenir, diğerleri güncellenir. */
+    // SAVE
     public void saveEvent(Event event, Runnable onSaved, IntConsumer onError) {
         runInBackground(() -> {
             try {
@@ -77,38 +72,36 @@ public class EventController extends DataController {
         });
     }
 
-    // TAMAMLAMA
-    /**
-     * Olayı yapıldı olarak işaretler. Tekrarlı olayda bir sonraki tarihe aynı olaydan yenisi eklenir.
-     */
-    public void completeEvent(Event event, Runnable onCompleted, IntConsumer onError) {
+    // COMPLETE
+    public void completeEvent(Event event, IntConsumer onCompleted, IntConsumer onError) {
         runInBackground(() -> {
-            try {
-                Event done = new Event(event.getId(), event.getPetId(), event.getType(), event.getTitle(),
-                        event.getDateTime(), event.getNote(), true, event.getRepeatType(), event.getCreatedAt());
-                if (save(done, onError) == null)
-                    return;
-                if (event.getRepeatType() != RepeatType.NONE) {
-                    Event next = new Event(0, event.getPetId(), event.getType(), event.getTitle(),
-                            event.getRepeatType().next(event.getDateTime()), event.getNote(), false,
-                            event.getRepeatType(), 0);
-                    if (save(next, onError) == null)
+            synchronized (COMPLETE_LOCK) {
+                try {
+                    Event current = database.getEvent(event.getId());
+                    if (current == null || current.isDone())
                         return;
+                    if (save(event.markDone(), onError) == null)
+                        return;
+                    if (event.isRepeating() && save(event.nextRepeat(), onError) == null)
+                        return;
+                    int messageRes = event.isRepeating() ? R.string.event_completed_repeat : R.string.event_completed;
+                    runOnMain(() -> onCompleted.accept(messageRes));
+                } catch (IOException | JSONException e) {
+                    runOnMain(() -> onError.accept(ErrorMessages.of(e)));
                 }
-                runOnMain(onCompleted);
-            } catch (IOException | JSONException e) {
-                runOnMain(() -> onError.accept(ErrorMessages.of(e)));
             }
         });
     }
 
-    // SİLME
+    // DELETE
     public void deleteEvent(long id, Runnable onDeleted, IntConsumer onError) {
         runInBackground(() -> {
             try {
                 if (send("DELETE", SupabaseClient.EVENTS + "?id=eq." + id, null, onError) == null)
                     return;
                 database.deleteEvent(id);
+                refreshWidgets();
+                reminders.cancelEvent(id);
                 runOnMain(onDeleted);
             } catch (IOException | JSONException e) {
                 runOnMain(() -> onError.accept(ErrorMessages.of(e)));
@@ -116,21 +109,21 @@ public class EventController extends DataController {
         });
     }
 
-    /** Olayı sunucuya ve yerel kopyaya yazar. Başarısızsa onError çağrılmıştır ve null döner. */
     private Event save(Event event, IntConsumer onError) throws IOException, JSONException {
-        Response response = event.getId() == 0
+        Response response = event.isNew()
                 ? send("POST", SupabaseClient.EVENTS, toJson(event).toString(), onError)
                 : send("PATCH", SupabaseClient.EVENTS + "?id=eq." + event.getId(), toJson(event).toString(), onError);
         if (response == null)
             return null;
         Event saved = fromJson(new JSONArray(response.body).getJSONObject(0));
         database.saveEvent(saved);
+        refreshWidgets();
+        reminders.syncEvent(saved);
         return saved;
     }
 
-    // JSON DÖNÜŞÜMLERİ
+    // JSON
     private static JSONObject toJson(Event event) throws JSONException {
-        // user_id ve created_at gönderilmez, Supabase kendisi doldurur. Zaman UTC olarak yazılır
         return new JSONObject()
                 .put("pet_id", event.getPetId())
                 .put("type", event.getType().name())
@@ -147,6 +140,7 @@ public class EventController extends DataController {
                 json.getLong("pet_id"),
                 EventType.fromCode(json.getString("type")),
                 json.getString("title"),
+
                 toMillis(json.getString("date_time")),
                 json.isNull("note") ? "" : json.getString("note"),
                 json.getBoolean("done"),
@@ -154,7 +148,6 @@ public class EventController extends DataController {
                 toMillis(json.getString("created_at")));
     }
 
-    /** Supabase zamanı "2026-11-20T10:00:00+00:00" biçiminde döndürür. */
     private static long toMillis(String timestamp) {
         return OffsetDateTime.parse(timestamp).toInstant().toEpochMilli();
     }
