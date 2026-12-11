@@ -303,8 +303,11 @@ public class LocalDatabase extends SQLiteOpenHelper {
         List<Memory> memories = new ArrayList<>();
         try (Cursor cursor = getReadableDatabase().query(TABLE_MEMORIES, null, COL_PET_ID + " = ?",
                 new String[]{String.valueOf(petId)}, null, null, COL_DATE + " DESC, " + COL_ID + " DESC")) {
-            while (cursor.moveToNext())
-                memories.add(readMemory(cursor));
+            if (cursor.moveToFirst()) {
+                do {
+                    memories.add(readMemory(cursor));
+                } while (cursor.moveToNext());
+            }
         }
         return memories;
     }

@@ -2,6 +2,8 @@ package com.jusiann.pawbook.view.common;
 
 import android.Manifest;
 import android.os.Build;
+import android.util.Log;
+import android.view.View;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
@@ -17,6 +19,8 @@ import com.jusiann.pawbook.data.AppSettings;
 import com.jusiann.pawbook.notification.NotificationReceiver;
 
 public abstract class BaseActivity extends AppCompatActivity {
+    private static final String TAG = "Lifecycle";
+
     private boolean offlineShown;
 
     private final ActivityResultLauncher<String> notificationPermission =
@@ -34,8 +38,50 @@ public abstract class BaseActivity extends AppCompatActivity {
         });
     }
 
+    // LIFECYCLE
+    @Override
+    protected void onStart() {
+        super.onStart();
+        Log.d(TAG, getClass().getSimpleName() + " onStart");
+    }
+
+    @Override
+    protected void onRestart() {
+        super.onRestart();
+        Log.d(TAG, getClass().getSimpleName() + " onRestart");
+    }
+
+    @Override
+    protected void onPause() {
+        Log.d(TAG, getClass().getSimpleName() + " onPause");
+        super.onPause();
+    }
+
+    @Override
+    protected void onStop() {
+        Log.d(TAG, getClass().getSimpleName() + " onStop");
+        super.onStop();
+    }
+
+    // MESSAGES
     public void showError(int messageRes) {
-        Snackbar.make(findViewById(R.id.main), messageRes, Snackbar.LENGTH_LONG).show();
+        snackbar(getString(messageRes)).show();
+    }
+
+    public void showAction(String message, int actionRes, Runnable action) {
+        snackbar(message).setAction(actionRes, v -> action.run()).show();
+    }
+
+    private Snackbar snackbar(String message) {
+        Snackbar snackbar = Snackbar.make(findViewById(R.id.main), message, Snackbar.LENGTH_LONG);
+        View anchor = snackbarAnchor();
+        if (anchor != null)
+            snackbar.setAnchorView(anchor);
+        return snackbar;
+    }
+
+    protected View snackbarAnchor() {
+        return null;
     }
 
     public void showLoadError(int messageRes) {

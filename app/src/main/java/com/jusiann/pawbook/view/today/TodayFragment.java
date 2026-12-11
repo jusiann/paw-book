@@ -14,6 +14,7 @@ import com.jusiann.pawbook.R;
 import com.jusiann.pawbook.controller.TaskController;
 import com.jusiann.pawbook.model.Task;
 import com.jusiann.pawbook.util.AppDialog;
+import com.jusiann.pawbook.util.AppToast;
 import com.jusiann.pawbook.util.Transitions;
 import com.jusiann.pawbook.view.common.TabFragment;
 
@@ -27,6 +28,7 @@ public class TodayFragment extends TabFragment {
 
     private TodayHeaderAdapter headerAdapter;
     private TaskAdapter taskAdapter;
+    private boolean checkAllDone;
 
     public TodayFragment() {
         super(R.layout.fragment_today);
@@ -79,10 +81,14 @@ public class TodayFragment extends TabFragment {
                 done++;
         }
         headerAdapter.setProgress(done, active);
+        if (checkAllDone && active > 0 && done == active)
+            AppToast.show(requireContext(), R.drawable.ic_streak, R.string.toast_all_done);
+        checkAllDone = false;
     }
 
     // TASK ACTIONS
     private void setDone(Task task, boolean done) {
+        checkAllDone = done;
         taskController.setDoneToday(task, done, this::loadTasks);
     }
 
@@ -94,5 +100,8 @@ public class TodayFragment extends TabFragment {
 
     private void setActive(Task task, boolean active) {
         taskController.setActive(task, active, this::loadTasks);
+        if (!active)
+            showAction(getString(R.string.task_turned_off, task.getTitle(requireContext())), R.string.btn_undo,
+                    () -> taskController.setActive(task, true, this::loadTasks));
     }
 }

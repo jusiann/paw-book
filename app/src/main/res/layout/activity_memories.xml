@@ -59,7 +59,7 @@
             android:clipToPadding="false"
             android:paddingHorizontal="@dimen/grid_padding"
             android:paddingBottom="96dp"
-            tools:listitem="@layout/item_memory" />
+            tools:listitem="@layout/item_memory_month" />
     </LinearLayout>
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton

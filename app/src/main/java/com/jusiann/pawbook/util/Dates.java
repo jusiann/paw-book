@@ -27,6 +27,12 @@ public final class Dates {
         return LocalDate.parse(isoDate).isAfter(LocalDate.now());
     }
 
+    public static String formatMonth(Context context, String isoDate) {
+        Locale locale = context.getResources().getConfiguration().getLocales().get(0);
+        String month = LocalDate.parse(isoDate).format(DateTimeFormatter.ofPattern("LLLL yyyy", locale));
+        return month.substring(0, 1).toUpperCase(locale) + month.substring(1);
+    }
+
     public static String format(Context context, String isoDate) {
         Locale locale = context.getResources().getConfiguration().getLocales().get(0);
         return LocalDate.parse(isoDate).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale));

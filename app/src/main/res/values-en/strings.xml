@@ -224,6 +224,9 @@
         <item quantity="other">%d day streak</item>
     </plurals>
     <string name="today_streak_hint">Finish all tasks of a day to grow your streak.</string>
+    <string name="toast_all_done">All of today\'s tasks are done!</string>
+    <string name="task_turned_off">%1$s turned off</string>
+    <string name="btn_undo">Undo</string>
     <string name="today_section_tasks">My reminders</string>
     <string name="cd_task_done">Done</string>
     <string name="task_food">Food</string>

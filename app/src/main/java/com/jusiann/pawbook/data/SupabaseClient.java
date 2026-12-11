@@ -1,5 +1,7 @@
 package com.jusiann.pawbook.data;
 
+import android.util.Log;
+
 import com.jusiann.pawbook.BuildConfig;
 
 import java.io.BufferedReader;
@@ -20,6 +22,7 @@ public final class SupabaseClient {
     public static final String PETS = "/rest/v1/pets";
     public static final String EVENTS = "/rest/v1/events";
 
+    private static final String TAG = "SupabaseClient";
     private static final int TIMEOUT_MS = 15000;
 
     public static final class Response {
@@ -61,11 +64,20 @@ public final class SupabaseClient {
             }
 
             int code = connection.getResponseCode();
+            Log.d(TAG, method + " " + endpoint(path) + " -> " + code);
             InputStream stream = code >= HttpURLConnection.HTTP_BAD_REQUEST ? connection.getErrorStream() : connection.getInputStream();
             return new Response(code, readAll(stream));
+        } catch (IOException e) {
+            Log.e(TAG, method + " " + endpoint(path) + " failed", e);
+            throw e;
         } finally {
             connection.disconnect();
         }
+    }
+
+    private static String endpoint(String path) {
+        int query = path.indexOf('?');
+        return query < 0 ? path : path.substring(0, query);
     }
 
     private static String readAll(InputStream stream) throws IOException {

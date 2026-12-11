@@ -224,6 +224,9 @@
         <item quantity="other">%d günlük seri</item>
     </plurals>
     <string name="today_streak_hint">Bir günün tüm görevlerini bitirince seri bir artar.</string>
+    <string name="toast_all_done">Bugünün tüm görevleri tamam!</string>
+    <string name="task_turned_off">%1$s kapatıldı</string>
+    <string name="btn_undo">Geri al</string>
     <string name="today_section_tasks">Hatırlatıcılarım</string>
     <string name="cd_task_done">Tamamlandı</string>
     <string name="task_food">Mama</string>

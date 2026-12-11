@@ -4,6 +4,7 @@ import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.util.Log;
 
 import com.jusiann.pawbook.data.AppSettings;
 import com.jusiann.pawbook.data.LocalDatabase;
@@ -17,6 +18,7 @@ import java.time.ZoneId;
 import java.util.List;
 
 public class NotificationScheduler {
+    private static final String TAG = "NotificationScheduler";
     private static final long WINDOW_MS = 10 * 60 * 1000;
     private static final int WARN_HOUR = 9;
     private static final long SOON_MS = 60 * 60 * 1000;
@@ -122,6 +124,7 @@ public class NotificationScheduler {
         if (triggerAt <= System.currentTimeMillis())
             return;
         alarmManager.setWindow(AlarmManager.RTC_WAKEUP, triggerAt, WINDOW_MS, pendingIntent(requestCode, intent));
+        Log.d(TAG, "Alarm " + intent.getAction() + " #" + requestCode + " at " + Instant.ofEpochMilli(triggerAt));
     }
 
     private void cancel(int requestCode, Intent intent) {

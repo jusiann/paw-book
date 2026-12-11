@@ -7,7 +7,7 @@ import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
@@ -37,7 +37,7 @@ public class MemoriesActivity extends BaseActivity {
     private FloatingActionButton fabAdd;
 
     private MemoryController memoryController;
-    private MemoryAdapter adapter;
+    private MemoryMonthAdapter adapter;
     private long petId;
 
     @Override
@@ -51,8 +51,8 @@ public class MemoriesActivity extends BaseActivity {
         bindViews();
         setupListeners();
 
-        adapter = new MemoryAdapter(false, this::confirmDelete);
-        rvMemories.setLayoutManager(new GridLayoutManager(this, getResources().getInteger(R.integer.memory_columns)));
+        adapter = new MemoryMonthAdapter(getResources().getInteger(R.integer.memory_columns), this::confirmDelete);
+        rvMemories.setLayoutManager(new LinearLayoutManager(this));
         rvMemories.setAdapter(adapter);
         new PetController(this).getPet(petId, this::showPet);
         Transitions.revealOnce(this, rvMemories, findViewById(R.id.tvTitle), tvPetName, rvMemories);
