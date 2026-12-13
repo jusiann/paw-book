@@ -45,7 +45,7 @@ public class SplashActivity extends BaseActivity {
     }
 
     private void navigate(boolean loggedIn) {
-        if (isFinishing() || isDestroyed())
+        if (!isScreenAlive())
             return;
         if (loggedIn)
             Transitions.startWithFade(this, new Intent(this, MainActivity.class));

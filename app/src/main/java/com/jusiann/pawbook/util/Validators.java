@@ -38,12 +38,6 @@ public final class Validators {
         return null;
     }
 
-    public static Integer validatePasswordMatch(String password, String confirm) {
-        if (!password.equals(confirm))
-            return R.string.err_password_mismatch;
-        return null;
-    }
-
     // PET FORM
     public static Integer validatePetName(String name) {
         if (name.isEmpty())

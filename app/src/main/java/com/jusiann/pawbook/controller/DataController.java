@@ -13,9 +13,13 @@ import com.jusiann.pawbook.widget.PetWidgetProvider;
 import org.json.JSONException;
 
 import java.io.IOException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.function.IntConsumer;
 
 abstract class DataController extends BaseController {
+    private static final ExecutorService DATA = Executors.newSingleThreadExecutor();
+
     protected final LocalDatabase database;
     protected final NotificationScheduler reminders;
     private final AuthController authController;
@@ -27,6 +31,12 @@ abstract class DataController extends BaseController {
         database = LocalDatabase.getInstance(context);
         reminders = new NotificationScheduler(context);
     }
+    // Tek iş parçacığı: yenileme (replace) ile kayıt iç içe geçmez
+    @Override
+    protected void runInBackground(Runnable task) {
+        DATA.execute(task);
+    }
+
     protected Response send(String method, String path, String jsonBody, IntConsumer onError)
             throws IOException, JSONException {
         String token = authController.getValidToken();

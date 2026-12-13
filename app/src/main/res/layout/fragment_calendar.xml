@@ -29,6 +29,17 @@
             android:textAppearance="@style/TextAppearance.PawBook.Wordmark" />
     </FrameLayout>
 
+    <!-- REFRESH -->
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/piRefresh"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:indeterminate="true"
+        android:visibility="invisible"
+        app:indicatorColor="@color/accent"
+        app:trackColor="@android:color/transparent"
+        app:trackThickness="3dp" />
+
     <TextView
         android:id="@+id/tvTitle"
         android:layout_width="match_parent"

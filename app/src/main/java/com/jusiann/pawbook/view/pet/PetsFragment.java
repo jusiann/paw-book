@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.jusiann.pawbook.R;
 import com.jusiann.pawbook.controller.EventController;
 import com.jusiann.pawbook.controller.PetController;
@@ -43,6 +44,7 @@ public class PetsFragment extends TabFragment {
     private EventController eventController;
     private PetAdapter adapter;
     private GridLayoutManager layoutManager;
+    private LinearProgressIndicator piRefresh;
     private SharedPreferences prefs;
     private boolean grid;
 
@@ -90,6 +92,7 @@ public class PetsFragment extends TabFragment {
         emptyState = view.findViewById(R.id.emptyState);
         emptySpace = view.findViewById(R.id.emptySpace);
         btnToggleView = view.findViewById(R.id.btnToggleView);
+        piRefresh = view.findViewById(R.id.piRefresh);
         btnAddFirst = view.findViewById(R.id.btnAddFirst);
         fabAdd = view.findViewById(R.id.fabAdd);
     }
@@ -104,7 +107,22 @@ public class PetsFragment extends TabFragment {
     public void onResume() {
         super.onResume();
         adapter.setWarnDays(new AppSettings(requireContext()).getWarnDays());
-        petController.loadPets(this::showPets, this::showLoadError);
+        loadData();
+    }
+
+    private void hideRefresh() {
+        if (isViewAlive())
+            piRefresh.setVisibility(View.INVISIBLE);
+    }
+
+    private void loadData() {
+        if (!isViewAlive())
+            return;
+        piRefresh.setVisibility(View.VISIBLE);
+        petController.loadPets(this::showPets, messageRes -> {
+            hideRefresh();
+            showLoadError(messageRes, this::loadData);
+        }, this::hideRefresh);
         eventController.loadEvents(this::showNextEvents, messageRes -> {
         });
     }

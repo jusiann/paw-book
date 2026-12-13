@@ -166,6 +166,8 @@ public class EventFormActivity extends FormActivity {
     }
 
     private void fill(Event event) {
+        if (!isScreenAlive())
+            return;
         if (event == null) {
             finish();
             return;
@@ -183,6 +185,8 @@ public class EventFormActivity extends FormActivity {
     }
 
     private void showPet(Pet loaded) {
+        if (!isScreenAlive())
+            return;
         if (loaded == null) {
             finish();
             return;
@@ -250,6 +254,8 @@ public class EventFormActivity extends FormActivity {
         Forms.hideKeyboard(btnSave);
         setLoading(true);
         eventController.saveEvent(event, () -> {
+            if (!isScreenAlive())
+                return;
             Toast.makeText(this, R.string.event_saved, Toast.LENGTH_SHORT).show();
             finish();
         }, this::showError);
@@ -264,6 +270,8 @@ public class EventFormActivity extends FormActivity {
     private void delete() {
         setLoading(true);
         eventController.deleteEvent(eventId, () -> {
+            if (!isScreenAlive())
+                return;
             Toast.makeText(this, R.string.event_deleted, Toast.LENGTH_SHORT).show();
             finish();
         }, this::showError);

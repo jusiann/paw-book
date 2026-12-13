@@ -19,7 +19,7 @@ import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
 public class VetController extends BaseController {
-    public static final int RADIUS_METERS = 3000;
+    public static final int RADIUS_METERS = 5000;
     private static final String TAG = "VetController";
     private static final long CACHE_MS = 5 * 60 * 1000;
     private static final float CACHE_DISTANCE_METERS = 200;
@@ -38,11 +38,7 @@ public class VetController extends BaseController {
 
         runInBackground(() -> {
             try {
-                JSONArray elements = new JSONObject(OverpassClient.findVets(latitude, longitude, RADIUS_METERS))
-                        .getJSONArray("elements");
-                List<Vet> vets = new ArrayList<>();
-                for (int i = 0; i < elements.length(); i++)
-                    vets.add(fromJson(elements.getJSONObject(i), latitude, longitude));
+                List<Vet> vets = parse(OverpassClient.findVets(latitude, longitude, RADIUS_METERS), latitude, longitude);
                 Collections.sort(vets);
                 remember(vets, latitude, longitude);
                 runOnMain(() -> onFound.accept(vets));
@@ -74,6 +70,14 @@ public class VetController extends BaseController {
     }
 
     // JSON
+    private static List<Vet> parse(String json, double fromLat, double fromLon) throws JSONException {
+        JSONArray elements = new JSONObject(json).getJSONArray("elements");
+        List<Vet> vets = new ArrayList<>();
+        for (int i = 0; i < elements.length(); i++)
+            vets.add(fromJson(elements.getJSONObject(i), fromLat, fromLon));
+        return vets;
+    }
+
     private static Vet fromJson(JSONObject json, double fromLat, double fromLon) throws JSONException {
         JSONObject point = json.has("center") ? json.getJSONObject("center") : json;
         double lat = point.getDouble("lat");

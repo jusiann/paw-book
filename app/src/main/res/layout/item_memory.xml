@@ -7,16 +7,40 @@
     android:layout_margin="6dp"
     android:background="@drawable/bg_card"
     android:orientation="vertical"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="@drawable/ripple_option"
     android:padding="10dp">
 
-    <com.google.android.material.imageview.ShapeableImageView
-        android:id="@+id/ivPhoto"
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="150dp"
-        android:background="@drawable/bg_photo"
-        android:contentDescription="@null"
-        android:scaleType="centerCrop"
-        app:shapeAppearanceOverlay="@style/ShapeAppearance.PawBook.Photo" />
+        android:layout_height="150dp">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/ivPhoto"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_photo"
+            android:contentDescription="@null"
+            android:scaleType="centerCrop"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.PawBook.Photo" />
+
+        <TextView
+            android:id="@+id/tvMore"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|end"
+            android:layout_margin="8dp"
+            android:background="@drawable/bg_badge"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="4dp"
+            android:textColor="#FFFFFF"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            tools:text="+2"
+            tools:visibility="visible" />
+    </FrameLayout>
 
     <TextView
         android:id="@+id/tvNote"

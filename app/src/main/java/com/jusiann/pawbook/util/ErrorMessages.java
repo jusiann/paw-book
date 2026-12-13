@@ -21,6 +21,8 @@ public final class ErrorMessages {
             return R.string.err_timeout;
         if (error instanceof IOException)
             return R.string.err_network;
+        if (error instanceof JSONException)
+            return R.string.err_invalid_response;
         return R.string.err_unknown;
     }
 
@@ -50,6 +52,14 @@ public final class ErrorMessages {
             return R.string.err_rate_limit;
         if (response.code == HttpURLConnection.HTTP_UNAUTHORIZED)
             return R.string.err_session_expired;
+        if (response.code == HttpURLConnection.HTTP_FORBIDDEN)
+            return R.string.err_forbidden;
+        if (response.code == HttpURLConnection.HTTP_NOT_FOUND)
+            return R.string.err_not_found;
+        if (response.code == HttpURLConnection.HTTP_BAD_REQUEST)
+            return R.string.err_bad_request;
+        if (response.code >= HttpURLConnection.HTTP_INTERNAL_ERROR)
+            return R.string.err_server;
         return R.string.err_unknown;
     }
 }

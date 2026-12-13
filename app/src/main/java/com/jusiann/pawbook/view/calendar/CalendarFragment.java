@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.jusiann.pawbook.R;
 import com.jusiann.pawbook.controller.EventController;
 import com.jusiann.pawbook.controller.PetController;
@@ -50,6 +51,7 @@ public class CalendarFragment extends TabFragment {
     private View monthSection;
     private TextView tvMonth;
     private TextView tvEmpty;
+    private LinearProgressIndicator piRefresh;
     private LinearLayout weekdayRow;
     private RecyclerView rvDays;
     private RecyclerView rvEvents;
@@ -117,6 +119,7 @@ public class CalendarFragment extends TabFragment {
         rvEvents = view.findViewById(R.id.rvEvents);
         eventFilter = view.findViewById(R.id.eventFilter);
         btnToggleView = view.findViewById(R.id.btnToggleView);
+        piRefresh = view.findViewById(R.id.piRefresh);
         btnPrevMonth = view.findViewById(R.id.btnPrevMonth);
         btnNextMonth = view.findViewById(R.id.btnNextMonth);
     }
@@ -153,13 +156,24 @@ public class CalendarFragment extends TabFragment {
     }
 
     // DATA
+    private void hideRefresh() {
+        if (isViewAlive())
+            piRefresh.setVisibility(View.INVISIBLE);
+    }
+
     private void loadEvents() {
+        if (!isViewAlive())
+            return;
+        piRefresh.setVisibility(View.VISIBLE);
         eventController.loadEvents(loaded -> {
             if (!isViewAlive())
                 return;
             events = loaded;
             render();
-        }, this::showLoadError);
+        }, messageRes -> {
+            hideRefresh();
+            showLoadError(messageRes, this::loadEvents);
+        }, this::hideRefresh);
     }
 
     private void showPetNames(List<Pet> pets) {

@@ -37,6 +37,7 @@ import java.util.Locale;
 
 public class VetsFragment extends TabFragment {
     private static final long LOCATION_TIMEOUT_MS = 15000;
+    private static boolean askedPrecise;
 
     private View stateCard;
     private View stateSpace;
@@ -44,8 +45,9 @@ public class VetsFragment extends TabFragment {
     private TextView tvState;
     private MaterialButton btnAction;
     private RecyclerView rvVets;
+    private TextView tvSubtitle;
     private TextView tvLocation;
-    private MaterialButton btnRefresh;
+    private MaterialButton btnLocate;
 
     private VetController vetController;
     private VetAdapter adapter;
@@ -54,11 +56,11 @@ public class VetsFragment extends TabFragment {
     private CancellationSignal locationRequest;
     private int searchId;
 
-    private final ActivityResultLauncher<String> permissionLauncher =
-            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+    private final ActivityResultLauncher<String[]> permissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), results -> {
                 if (!isViewAlive())
                     return;
-                if (granted)
+                if (hasPermission())
                     locate();
                 else
                     showPermissionNeeded();
@@ -79,18 +81,32 @@ public class VetsFragment extends TabFragment {
         rvVets.setLayoutManager(new LinearLayoutManager(requireContext()));
         rvVets.setAdapter(adapter);
 
-        Transitions.revealOnce(this, rvVets, view.findViewById(R.id.tvTitle), view.findViewById(R.id.tvSubtitle), stateCard);
-        if (hasPermission())
-            locate();
-        else if (savedInstanceState == null)
+        Transitions.revealOnce(this, rvVets, view.findViewById(R.id.tvTitle), tvSubtitle, stateCard);
+        // Hiçbir şey kendiliğinden aranmaz; kullanıcı "Konumumu bul"a basana kadar boş durum görünür
+        showIdle();
+    }
+
+    // Yalnızca yaklaşık konum verilmişse bir kez hassas konum istenir
+    private void findMine() {
+        if (!hasPermission() || (!isGranted(Manifest.permission.ACCESS_FINE_LOCATION) && !askedPrecise)) {
+            askedPrecise = true;
             requestPermission();
-        else
-            showPermissionNeeded();
+            return;
+        }
+        VetController.clearCache();
+        locate();
+    }
+
+    private void stop() {
+        cancelLocationRequest();
+        searchId++;
+        showIdle();
     }
 
     private void requestPermission() {
         showLoading(R.string.vets_locating);
-        permissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION);
+        permissionLauncher.launch(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION});
     }
 
     private void bindViews(View view) {
@@ -100,14 +116,10 @@ public class VetsFragment extends TabFragment {
         tvState = view.findViewById(R.id.tvState);
         btnAction = view.findViewById(R.id.btnAction);
         rvVets = view.findViewById(R.id.rvVets);
+        tvSubtitle = view.findViewById(R.id.tvSubtitle);
         tvLocation = view.findViewById(R.id.tvLocation);
-        btnRefresh = view.findViewById(R.id.btnRefresh);
-        btnRefresh.setOnClickListener(e -> refresh());
-    }
-
-    private void refresh() {
-        VetController.clearCache();
-        locate();
+        btnLocate = view.findViewById(R.id.btnLocate);
+        btnLocate.setOnClickListener(e -> findMine());
     }
 
     @Override
@@ -119,8 +131,11 @@ public class VetsFragment extends TabFragment {
 
     // LOCATION
     private boolean hasPermission() {
-        return ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_COARSE_LOCATION)
-                == PackageManager.PERMISSION_GRANTED;
+        return isGranted(Manifest.permission.ACCESS_FINE_LOCATION) || isGranted(Manifest.permission.ACCESS_COARSE_LOCATION);
+    }
+
+    private boolean isGranted(String permission) {
+        return ContextCompat.checkSelfPermission(requireContext(), permission) == PackageManager.PERMISSION_GRANTED;
     }
 
     private void locate() {
@@ -129,9 +144,13 @@ public class VetsFragment extends TabFragment {
             return;
         }
         searchId++;
+        tvSubtitle.setText(R.string.vets_subtitle);
         setLocationText(getString(R.string.vets_locating));
-        String provider = locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
-                ? LocationManager.NETWORK_PROVIDER : LocationManager.GPS_PROVIDER;
+        // Hassas konum verildiyse GPS tercih edilir (yaklaşık konum yüzlerce metre şaşabilir)
+        boolean precise = isGranted(Manifest.permission.ACCESS_FINE_LOCATION)
+                && locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER);
+        String provider = precise || !locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
+                ? LocationManager.GPS_PROVIDER : LocationManager.NETWORK_PROVIDER;
         if (!locationManager.isProviderEnabled(provider)) {
             setLocationText(getString(R.string.vets_location_unknown));
             showMessage(R.string.vets_no_location, true);
@@ -233,12 +252,19 @@ public class VetsFragment extends TabFragment {
                 this::requestPermission);
     }
 
+    private void showIdle() {
+        searchId++;
+        tvSubtitle.setText(R.string.vets_subtitle);
+        setLocationText(getString(R.string.vets_location_idle));
+        showState(false, R.string.vets_idle, R.string.vets_find, this::findMine);
+    }
+
     private void showLoading(int messageRes) {
-        showState(true, messageRes, 0, null);
+        showState(true, messageRes, R.string.vets_stop, this::stop);
     }
 
     private void showMessage(int messageRes, boolean retry) {
-        showState(false, messageRes, retry ? R.string.vets_retry : 0, this::locate);
+        showState(false, messageRes, retry ? R.string.vets_retry : 0, this::findMine);
     }
 
     private void showState(boolean loading, int messageRes, int buttonRes, Runnable action) {

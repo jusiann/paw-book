@@ -45,10 +45,14 @@ public class MemoryController extends BaseController {
     }
 
     // SAVE
-    public void addMemory(long petId, File photo, String note, Runnable onSaved) {
+    public void addMemory(long petId, File photo, String note, Runnable onSaved, IntConsumer onError) {
         runInBackground(() -> {
-            database.addMemory(new Memory(0, petId, photo.getAbsolutePath(), note, LocalDate.now().toString()));
-            runOnMain(onSaved);
+            boolean saved = database.addMemory(
+                    new Memory(0, petId, photo.getAbsolutePath(), note, LocalDate.now().toString()));
+            if (saved)
+                runOnMain(onSaved);
+            else
+                runOnMain(() -> onError.accept(R.string.memory_save_failed));
         });
     }
 

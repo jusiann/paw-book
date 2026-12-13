@@ -23,10 +23,12 @@ public class MemoryMonthAdapter extends RecyclerView.Adapter<MemoryMonthAdapter.
     private final List<List<Memory>> months = new ArrayList<>();
     private final RecyclerView.RecycledViewPool memoryPool = new RecyclerView.RecycledViewPool();
     private final int columns;
+    private final Consumer<List<Memory>> onOpen;
     private final Consumer<Memory> onDelete;
 
-    public MemoryMonthAdapter(int columns, Consumer<Memory> onDelete) {
+    public MemoryMonthAdapter(int columns, Consumer<List<Memory>> onOpen, Consumer<Memory> onDelete) {
         this.columns = columns;
+        this.onOpen = onOpen;
         this.onDelete = onDelete;
     }
 
@@ -43,7 +45,7 @@ public class MemoryMonthAdapter extends RecyclerView.Adapter<MemoryMonthAdapter.
     @Override
     public MonthViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_memory_month, parent, false);
-        MonthViewHolder holder = new MonthViewHolder(view, new MemoryAdapter(false, onDelete));
+        MonthViewHolder holder = new MonthViewHolder(view, new MemoryDayAdapter(onOpen, onDelete));
         holder.rvMonthMemories.setLayoutManager(new GridLayoutManager(parent.getContext(), columns));
         holder.rvMonthMemories.setRecycledViewPool(memoryPool);
         holder.rvMonthMemories.setAdapter(holder.adapter);
@@ -54,7 +56,7 @@ public class MemoryMonthAdapter extends RecyclerView.Adapter<MemoryMonthAdapter.
     public void onBindViewHolder(@NonNull MonthViewHolder holder, int position) {
         List<Memory> month = months.get(position);
         holder.tvMonth.setText(Dates.formatMonth(holder.itemView.getContext(), month.get(0).getDate()));
-        holder.adapter.setMemories(month);
+        holder.adapter.setDays(Memory.byDay(month));
     }
 
     @Override
@@ -65,9 +67,9 @@ public class MemoryMonthAdapter extends RecyclerView.Adapter<MemoryMonthAdapter.
     static class MonthViewHolder extends RecyclerView.ViewHolder {
         final TextView tvMonth;
         final RecyclerView rvMonthMemories;
-        final MemoryAdapter adapter;
+        final MemoryDayAdapter adapter;
 
-        MonthViewHolder(View itemView, MemoryAdapter adapter) {
+        MonthViewHolder(View itemView, MemoryDayAdapter adapter) {
             super(itemView);
             tvMonth = itemView.findViewById(R.id.tvMonth);
             rvMonthMemories = itemView.findViewById(R.id.rvMonthMemories);

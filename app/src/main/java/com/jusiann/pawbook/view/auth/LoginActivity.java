@@ -93,6 +93,8 @@ public class LoginActivity extends FormActivity {
     }
 
     private void openHome() {
+        if (!isScreenAlive())
+            return;
         Intent intent = new Intent(this, MainActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         Transitions.startWithFade(this, intent);

@@ -135,6 +135,8 @@ public class MemoryFormActivity extends FormActivity {
     }
 
     private void setPhoto(File file) {
+        if (!isScreenAlive())
+            return;
         if (photo != null && !photo.equals(file))
             photo.delete();
         photo = file;
@@ -155,8 +157,13 @@ public class MemoryFormActivity extends FormActivity {
         setLoading(true);
         memoryController.addMemory(petId, photo, note, () -> {
             saved = true;
+            if (!isScreenAlive())
+                return;
             Toast.makeText(this, R.string.memory_saved, Toast.LENGTH_SHORT).show();
             finish();
+        }, messageRes -> {
+            setLoading(false);
+            showError(messageRes);
         });
     }
 }

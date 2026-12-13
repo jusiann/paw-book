@@ -30,6 +30,8 @@ public abstract class FormActivity extends BaseActivity {
 
     @Override
     public void showError(int messageRes) {
+        if (!isScreenAlive())
+            return;
         setLoading(false);
         super.showError(messageRes);
     }

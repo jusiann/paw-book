@@ -312,13 +312,14 @@ public class LocalDatabase extends SQLiteOpenHelper {
         return memories;
     }
 
-    public void addMemory(Memory memory) {
+    public boolean addMemory(Memory memory) {
         ContentValues values = new ContentValues();
         values.put(COL_PET_ID, memory.getPetId());
         values.put(COL_PHOTO_PATH, memory.getPhotoPath());
         values.put(COL_NOTE, memory.getNote());
         values.put(COL_DATE, memory.getDate());
-        getWritableDatabase().insert(TABLE_MEMORIES, null, values);
+        long result = getWritableDatabase().insert(TABLE_MEMORIES, null, values);
+        return result != -1;
     }
 
     public void deleteMemory(long id) {

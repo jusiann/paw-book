@@ -45,16 +45,9 @@
             android:padding="@dimen/space_m">
 
             <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/settings_account"
-                android:textAppearance="@style/TextAppearance.PawBook.Caption" />
-
-            <TextView
                 android:id="@+id/tvUserName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
                 android:textAppearance="@style/TextAppearance.PawBook.Title"
                 tools:text="Adil" />
 

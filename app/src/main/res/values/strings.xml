@@ -21,7 +21,6 @@
     <string name="hint_name">Ad</string>
     <string name="hint_email">E-posta</string>
     <string name="hint_password">Şifre</string>
-    <string name="hint_password_confirm">Şifre tekrarı</string>
 
     <!-- VALIDATION ERRORS -->
     <string name="err_name_empty">Adını yaz</string>
@@ -29,10 +28,9 @@
     <string name="err_email_invalid">Geçerli bir e-posta yaz</string>
     <string name="err_password_empty">Şifre boş olamaz</string>
     <string name="err_password_short">Şifre en az 6 karakter olmalı</string>
-    <string name="err_password_mismatch">Şifreler eşleşmiyor</string>
 
     <!-- SERVER ERRORS -->
-    <string name="err_network">İnternet bağlantısı yok. Bağlantını kontrol edip tekrar dene.</string>
+    <string name="err_network">Sunucuya ulaşılamıyor. İnternet bağlantını kontrol edip tekrar dene.</string>
     <string name="err_offline_cached">Çevrimdışısın, kayıtlı veriler gösteriliyor.</string>
     <string name="err_timeout">Sunucu yanıt vermedi, biraz sonra tekrar dene.</string>
     <string name="err_invalid_credentials">E-posta veya şifre hatalı.</string>
@@ -41,6 +39,11 @@
     <string name="err_email_not_confirmed">E-posta adresin henüz onaylanmamış.</string>
     <string name="err_rate_limit">Çok fazla deneme yapıldı, biraz bekleyip tekrar dene.</string>
     <string name="err_session_expired">Oturumun sona erdi, tekrar giriş yap.</string>
+    <string name="err_bad_request">Gönderilen bilgiler geçersiz, kontrol edip tekrar dene.</string>
+    <string name="err_forbidden">Bu işlem için iznin yok.</string>
+    <string name="err_not_found">Aranan kayıt bulunamadı.</string>
+    <string name="err_server">Sunucu şu an yanıt vermiyor, biraz sonra tekrar dene.</string>
+    <string name="err_invalid_response">Sunucudan beklenmeyen bir yanıt geldi.</string>
     <string name="err_unknown">Bir hata oluştu, tekrar dene.</string>
 
     <!-- HOME -->
@@ -225,7 +228,6 @@
     </plurals>
     <string name="today_streak_hint">Bir günün tüm görevlerini bitirince seri bir artar.</string>
     <string name="toast_all_done">Bugünün tüm görevleri tamam!</string>
-    <string name="task_turned_off">%1$s kapatıldı</string>
     <string name="btn_undo">Geri al</string>
     <string name="today_section_tasks">Hatırlatıcılarım</string>
     <string name="cd_task_done">Tamamlandı</string>
@@ -239,7 +241,6 @@
     <string name="cd_task_active">Görevi aç ya da kapat</string>
 
     <!-- SETTINGS -->
-    <string name="settings_account">Hesap</string>
     <string name="settings_warn_days">Uyarı eşiği</string>
     <string name="settings_warn_days_hint">Olaya bu kadar gün kala kart sarıya döner ve hatırlatma gelir.</string>
     <string name="settings_notifications">Bildirimler</string>
@@ -269,8 +270,9 @@
     <string name="memory_note">Not</string>
     <string name="memory_saved">Anı kaydedildi</string>
     <string name="memory_deleted">Anı silindi</string>
-    <string name="memory_delete_title">Anı silinsin mi?</string>
-    <string name="memory_delete_message">Fotoğraf ve not telefondan silinir.</string>
+    <string name="memory_more">+%1$d</string>
+    <string name="memory_pager_counter">%1$d / %2$d</string>
+    <string name="memory_save_failed">Anı kaydedilemedi, tekrar dene.</string>
     <string name="err_memory_photo">Bir fotoğraf seç</string>
     <string name="err_memory_note_empty">Anıya kısa bir not yaz</string>
     <string name="err_photo">Fotoğraf okunamadı, başka bir fotoğraf dene.</string>
@@ -285,10 +287,13 @@
     <!-- VETS -->
     <string name="nav_vets">Veteriner</string>
     <string name="vets_title">Yakındaki veterinerler</string>
-    <string name="vets_subtitle">Bulunduğun yere 3 km içinde</string>
+    <string name="vets_subtitle">Bulunduğun yere 5 km içinde</string>
     <string name="vets_location_unknown">Konum bulunamadı</string>
     <string name="vets_location_no_permission">Konum izni yok</string>
-    <string name="vets_refresh">Konumu yenile</string>
+    <string name="vets_find">Konumumu bul</string>
+    <string name="vets_stop">Durdur</string>
+    <string name="vets_idle">Yakındaki veterinerleri görmek için konumunu bul ya da il ve ilçe seç.</string>
+    <string name="vets_location_idle">Konum seçilmedi</string>
     <string name="vets_permission">Yakındaki veterinerleri görmek için konum izni gerekiyor. Yalnızca şu anki konumun kullanılır, kaydedilmez.</string>
     <string name="vets_permission_button">Konum izni ver</string>
     <string name="vets_locating">Konum alınıyor…</string>

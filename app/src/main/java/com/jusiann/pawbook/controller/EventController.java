@@ -23,14 +23,17 @@ import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
 public class EventController extends DataController {
-    private static final Object COMPLETE_LOCK = new Object();
-
     public EventController(Context context) {
         super(context);
     }
 
     // LOADING
     public void loadEvents(Consumer<List<Event>> onLoaded, IntConsumer onError) {
+        loadEvents(onLoaded, onError, () -> {
+        });
+    }
+
+    public void loadEvents(Consumer<List<Event>> onLoaded, IntConsumer onError, Runnable onSynced) {
         runInBackground(() -> {
             List<Event> cached = database.getEvents();
             runOnMain(() -> onLoaded.accept(cached));
@@ -46,7 +49,10 @@ public class EventController extends DataController {
                 refreshWidgets();
                 for (Event event : events)
                     reminders.syncEvent(event);
-                runOnMain(() -> onLoaded.accept(events));
+                runOnMain(() -> {
+                    onLoaded.accept(events);
+                    onSynced.run();
+                });
             } catch (IOException | JSONException e) {
                 runOnMain(() -> onError.accept(ErrorMessages.of(e)));
             }
@@ -75,20 +81,19 @@ public class EventController extends DataController {
     // COMPLETE
     public void completeEvent(Event event, IntConsumer onCompleted, IntConsumer onError) {
         runInBackground(() -> {
-            synchronized (COMPLETE_LOCK) {
-                try {
-                    Event current = database.getEvent(event.getId());
-                    if (current == null || current.isDone())
-                        return;
-                    if (save(event.markDone(), onError) == null)
-                        return;
-                    if (event.isRepeating() && save(event.nextRepeat(), onError) == null)
-                        return;
-                    int messageRes = event.isRepeating() ? R.string.event_completed_repeat : R.string.event_completed;
-                    runOnMain(() -> onCompleted.accept(messageRes));
-                } catch (IOException | JSONException e) {
-                    runOnMain(() -> onError.accept(ErrorMessages.of(e)));
-                }
+            try {
+                Event current = database.getEvent(event.getId());
+                if (current == null || current.isDone())
+                    return;
+                // Sonraki olay önce kaydedilir: ikinci istek düşerse tekrar zinciri kopmaz
+                if (event.isRepeating() && save(event.nextRepeat(), onError) == null)
+                    return;
+                if (save(event.markDone(), onError) == null)
+                    return;
+                int messageRes = event.isRepeating() ? R.string.event_completed_repeat : R.string.event_completed;
+                runOnMain(() -> onCompleted.accept(messageRes));
+            } catch (IOException | JSONException e) {
+                runOnMain(() -> onError.accept(ErrorMessages.of(e)));
             }
         });
     }

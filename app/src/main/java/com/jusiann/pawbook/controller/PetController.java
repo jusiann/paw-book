@@ -30,6 +30,11 @@ public class PetController extends DataController {
 
     // LOADING
     public void loadPets(Consumer<List<Pet>> onLoaded, IntConsumer onError) {
+        loadPets(onLoaded, onError, () -> {
+        });
+    }
+
+    public void loadPets(Consumer<List<Pet>> onLoaded, IntConsumer onError, Runnable onSynced) {
         runInBackground(() -> {
             List<Pet> cached = database.getPets();
             runOnMain(() -> onLoaded.accept(cached));
@@ -43,7 +48,10 @@ public class PetController extends DataController {
                     pets.add(fromJson(rows.getJSONObject(i)));
                 database.replacePets(pets);
                 refreshWidgets();
-                runOnMain(() -> onLoaded.accept(pets));
+                runOnMain(() -> {
+                    onLoaded.accept(pets);
+                    onSynced.run();
+                });
             } catch (IOException | JSONException e) {
                 runOnMain(() -> onError.accept(ErrorMessages.of(e)));
             }

@@ -23,11 +23,9 @@ public class RegisterActivity extends FormActivity {
     private TextInputLayout tilName;
     private TextInputLayout tilEmail;
     private TextInputLayout tilPassword;
-    private TextInputLayout tilPasswordConfirm;
     private TextInputEditText etName;
     private TextInputEditText etEmail;
     private TextInputEditText etPassword;
-    private TextInputEditText etPasswordConfirm;
     private MaterialButton btnRegister;
     private ProgressBar pbLoading;
     private TextView tvGoLogin;
@@ -49,18 +47,16 @@ public class RegisterActivity extends FormActivity {
         if (savedInstanceState == null)
             Transitions.revealUp(findViewById(R.id.formContainer), findViewById(R.id.footer));
 
-        setupForm(btnRegister, pbLoading, tilName, tilEmail, tilPassword, tilPasswordConfirm);
+        setupForm(btnRegister, pbLoading, tilName, tilEmail, tilPassword);
     }
 
     private void bindViews() {
         tilName = findViewById(R.id.tilName);
         tilEmail = findViewById(R.id.tilEmail);
         tilPassword = findViewById(R.id.tilPassword);
-        tilPasswordConfirm = findViewById(R.id.tilPasswordConfirm);
         etName = findViewById(R.id.etName);
         etEmail = findViewById(R.id.etEmail);
         etPassword = findViewById(R.id.etPassword);
-        etPasswordConfirm = findViewById(R.id.etPasswordConfirm);
         btnRegister = findViewById(R.id.btnRegister);
         pbLoading = findViewById(R.id.pbLoading);
         tvGoLogin = findViewById(R.id.tvGoLogin);
@@ -73,7 +69,7 @@ public class RegisterActivity extends FormActivity {
         tvGoLogin.setOnClickListener(e -> supportFinishAfterTransition());
         btnBack.setOnClickListener(e -> supportFinishAfterTransition());
         btnLanguage.setOnClickListener(e -> Language.toggle());
-        etPasswordConfirm.setOnEditorActionListener((v, actionId, event) -> {
+        etPassword.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId != EditorInfo.IME_ACTION_DONE)
                 return false;
             register();
@@ -86,18 +82,18 @@ public class RegisterActivity extends FormActivity {
         String name = Forms.text(etName);
         String email = Forms.text(etEmail);
         String password = Forms.raw(etPassword);
-        String confirm = Forms.raw(etPasswordConfirm);
 
         boolean valid = Forms.showError(tilName, Validators.validateName(name))
                 & Forms.showError(tilEmail, Validators.validateEmail(email))
-                & Forms.showError(tilPassword, Validators.validateNewPassword(password))
-                & Forms.showError(tilPasswordConfirm, Validators.validatePasswordMatch(password, confirm));
+                & Forms.showError(tilPassword, Validators.validateNewPassword(password));
         if (!valid)
             return;
 
         Forms.hideKeyboard(btnRegister);
         setLoading(true);
         authController.register(name, email, password, loggedIn -> {
+            if (!isScreenAlive())
+                return;
             if (loggedIn) {
                 openHome();
                 return;

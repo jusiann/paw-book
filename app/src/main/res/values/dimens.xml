@@ -22,4 +22,5 @@
     <dimen name="detail_icon">136dp</dimen>
     <dimen name="memory_thumb">104dp</dimen>
     <dimen name="memory_card">220dp</dimen>
+    <dimen name="memory_page">300dp</dimen>
 </resources>

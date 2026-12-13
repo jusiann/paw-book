@@ -24,9 +24,12 @@ public final class OverpassClient {
 
     public static String findVets(double latitude, double longitude, int radiusMeters) throws IOException {
         String around = String.format(Locale.ROOT, "(around:%d,%.6f,%.6f)", radiusMeters, latitude, longitude);
-        String query = "[out:json][timeout:25];(node[\"amenity\"=\"veterinary\"]" + around
-                + ";way[\"amenity\"=\"veterinary\"]" + around + ";);out center " + MAX_RESULTS + ";";
-        String encoded = URLEncoder.encode(query, StandardCharsets.UTF_8.name());
+        return query("[out:json][timeout:25];(node[\"amenity\"=\"veterinary\"]" + around
+                + ";way[\"amenity\"=\"veterinary\"]" + around + ";);out center " + MAX_RESULTS + ";");
+    }
+
+    private static String query(String overpassQl) throws IOException {
+        String encoded = URLEncoder.encode(overpassQl, StandardCharsets.UTF_8.name());
         IOException lastError = null;
         for (String endpoint : ENDPOINTS) {
             try {

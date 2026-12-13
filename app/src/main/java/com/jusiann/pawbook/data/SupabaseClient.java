@@ -42,8 +42,7 @@ public final class SupabaseClient {
     private SupabaseClient() {
     }
 
-    public static Response request(String method, String path, String jsonBody, String accessToken)
-            throws IOException {
+    public static Response request(String method, String path, String jsonBody, String accessToken) throws IOException {
         HttpURLConnection connection = (HttpURLConnection) new URL(BuildConfig.SUPABASE_URL + path).openConnection();
         try {
             connection.setRequestMethod(method);

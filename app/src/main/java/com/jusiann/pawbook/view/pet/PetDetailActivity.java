@@ -96,7 +96,7 @@ public class PetDetailActivity extends BaseActivity {
         rvEvents.setLayoutManager(new LinearLayoutManager(this));
         rvEvents.setAdapter(eventAdapter);
 
-        memoryAdapter = new MemoryAdapter(true, memory -> openMemories());
+        memoryAdapter = new MemoryAdapter(memory -> openMemories());
         rvMemories.setAdapter(memoryAdapter);
     }
 
@@ -145,11 +145,17 @@ public class PetDetailActivity extends BaseActivity {
         super.onResume();
         eventAdapter.setWarnDays(new AppSettings(this).getWarnDays());
         petController.getPet(petId, this::showPet);
-        eventController.loadEvents(this::showEvents, this::showLoadError);
+        loadEvents();
         memoryController.loadMemories(petId, this::showMemories);
     }
 
+    private void loadEvents() {
+        eventController.loadEvents(this::showEvents, messageRes -> showLoadError(messageRes, this::loadEvents));
+    }
+
     private void showPet(Pet pet) {
+        if (!isScreenAlive())
+            return;
         if (pet == null) {
             finish();
             return;
@@ -168,6 +174,8 @@ public class PetDetailActivity extends BaseActivity {
 
     // MEMORIES
     private void showMemories(List<Memory> memories) {
+        if (!isScreenAlive())
+            return;
         memoryAdapter.setMemories(memories.subList(0, Math.min(MEMORY_STRIP_SIZE, memories.size())));
         tvMemoriesEmpty.setVisibility(memories.isEmpty() ? View.VISIBLE : View.GONE);
         btnAllMemories.setVisibility(memories.isEmpty() ? View.GONE : View.VISIBLE);
@@ -185,6 +193,8 @@ public class PetDetailActivity extends BaseActivity {
 
     // EVENTS
     private void showEvents(List<Event> allEvents) {
+        if (!isScreenAlive())
+            return;
         List<Event> events = new ArrayList<>();
         for (Event event : allEvents)
             if (event.getPetId() == petId)
@@ -219,6 +229,8 @@ public class PetDetailActivity extends BaseActivity {
 
     private void completeEvent(Event event) {
         eventController.completeEvent(event, messageRes -> {
+            if (!isScreenAlive())
+                return;
             Toast.makeText(this, messageRes, Toast.LENGTH_SHORT).show();
             eventController.loadEvents(this::showEvents, this::showError);
         }, this::showError);
@@ -237,9 +249,13 @@ public class PetDetailActivity extends BaseActivity {
     private void delete() {
         btnDelete.setEnabled(false);
         petController.deletePet(petId, () -> {
+            if (!isScreenAlive())
+                return;
             Toast.makeText(this, R.string.pet_deleted, Toast.LENGTH_SHORT).show();
             finish();
         }, messageRes -> {
+            if (!isScreenAlive())
+                return;
             btnDelete.setEnabled(true);
             showError(messageRes);
         });

@@ -25,12 +25,30 @@ public abstract class TabFragment extends Fragment {
         log("onAttach");
     }
 
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        log("onCreate");
+    }
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         log("onCreateView");
         return super.onCreateView(inflater, container, savedInstanceState);
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        log("onStart");
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        log("onResume");
     }
 
     @Override
@@ -49,6 +67,12 @@ public abstract class TabFragment extends Fragment {
     public void onDestroyView() {
         log("onDestroyView");
         super.onDestroyView();
+    }
+
+    @Override
+    public void onDestroy() {
+        log("onDestroy");
+        super.onDestroy();
     }
 
     @Override
@@ -76,8 +100,8 @@ public abstract class TabFragment extends Fragment {
             ((BaseActivity) getActivity()).showLoadError(messageRes);
     }
 
-    protected void showAction(String message, int actionRes, Runnable action) {
+    protected void showLoadError(int messageRes, Runnable onRetry) {
         if (getActivity() instanceof BaseActivity)
-            ((BaseActivity) getActivity()).showAction(message, actionRes, action);
+            ((BaseActivity) getActivity()).showLoadError(messageRes, onRetry);
     }
 }

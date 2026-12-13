@@ -20,7 +20,6 @@
     <string name="hint_name">Name</string>
     <string name="hint_email">Email</string>
     <string name="hint_password">Password</string>
-    <string name="hint_password_confirm">Confirm password</string>
 
     <!-- VALIDATION ERRORS -->
     <string name="err_name_empty">Enter your name</string>
@@ -28,10 +27,9 @@
     <string name="err_email_invalid">Enter a valid email</string>
     <string name="err_password_empty">Password can\'t be empty</string>
     <string name="err_password_short">Password must be at least 6 characters</string>
-    <string name="err_password_mismatch">Passwords don\'t match</string>
 
     <!-- SERVER ERRORS -->
-    <string name="err_network">No internet connection. Check your connection and try again.</string>
+    <string name="err_network">Can\'t reach the server. Check your internet connection and try again.</string>
     <string name="err_offline_cached">You\'re offline, showing saved data.</string>
     <string name="err_timeout">The server didn\'t respond, try again in a moment.</string>
     <string name="err_invalid_credentials">Wrong email or password.</string>
@@ -40,6 +38,11 @@
     <string name="err_email_not_confirmed">Your email address isn\'t confirmed yet.</string>
     <string name="err_rate_limit">Too many attempts, wait a bit and try again.</string>
     <string name="err_session_expired">Your session has expired, sign in again.</string>
+    <string name="err_bad_request">Some details aren\'t valid, check and try again.</string>
+    <string name="err_forbidden">You don\'t have permission for this action.</string>
+    <string name="err_not_found">That record wasn\'t found.</string>
+    <string name="err_server">The server isn\'t responding right now, try again in a moment.</string>
+    <string name="err_invalid_response">Unexpected response from the server.</string>
     <string name="err_unknown">Something went wrong, try again.</string>
 
     <!-- HOME -->
@@ -225,7 +228,6 @@
     </plurals>
     <string name="today_streak_hint">Finish all tasks of a day to grow your streak.</string>
     <string name="toast_all_done">All of today\'s tasks are done!</string>
-    <string name="task_turned_off">%1$s turned off</string>
     <string name="btn_undo">Undo</string>
     <string name="today_section_tasks">My reminders</string>
     <string name="cd_task_done">Done</string>
@@ -239,7 +241,6 @@
     <string name="cd_task_active">Turn task on or off</string>
 
     <!-- SETTINGS -->
-    <string name="settings_account">Account</string>
     <string name="settings_warn_days">Warning threshold</string>
     <string name="settings_warn_days_hint">Cards turn yellow and a reminder arrives this many days before an event.</string>
     <string name="settings_notifications">Notifications</string>
@@ -268,9 +269,10 @@
     <string name="pet_photo_remove">Remove photo</string>
     <string name="memory_note">Note</string>
     <string name="memory_saved">Memory saved</string>
+    <string name="memory_more">+%1$d</string>
+    <string name="memory_pager_counter">%1$d / %2$d</string>
     <string name="memory_deleted">Memory deleted</string>
-    <string name="memory_delete_title">Delete this memory?</string>
-    <string name="memory_delete_message">The photo and note will be deleted from your phone.</string>
+    <string name="memory_save_failed">Could not save the memory, try again.</string>
     <string name="err_memory_photo">Pick a photo</string>
     <string name="err_memory_note_empty">Write a short note</string>
     <string name="err_photo">Could not read the photo, try another one.</string>
@@ -285,10 +287,13 @@
     <!-- VETS -->
     <string name="nav_vets">Vets</string>
     <string name="vets_title">Nearby vets</string>
-    <string name="vets_subtitle">Within 3 km of you</string>
+    <string name="vets_subtitle">Within 5 km of you</string>
     <string name="vets_location_unknown">Location not found</string>
     <string name="vets_location_no_permission">No location permission</string>
-    <string name="vets_refresh">Refresh location</string>
+    <string name="vets_find">Find my location</string>
+    <string name="vets_stop">Stop</string>
+    <string name="vets_idle">Find your location or pick a province and district to see nearby vets.</string>
+    <string name="vets_location_idle">No location chosen</string>
     <string name="vets_permission">Location permission is needed to find nearby vets. Only your current location is used and it is not stored.</string>
     <string name="vets_permission_button">Allow location</string>
     <string name="vets_locating">Getting your location…</string>

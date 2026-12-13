@@ -100,8 +100,5 @@ public class TodayFragment extends TabFragment {
 
     private void setActive(Task task, boolean active) {
         taskController.setActive(task, active, this::loadTasks);
-        if (!active)
-            showAction(getString(R.string.task_turned_off, task.getTitle(requireContext())), R.string.btn_undo,
-                    () -> taskController.setActive(task, true, this::loadTasks));
     }
 }

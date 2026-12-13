@@ -31,6 +31,7 @@ public enum RepeatType implements Labeled {
             case WEEKLY:
                 return time.plusWeeks(1).toInstant().toEpochMilli();
             case MONTHLY:
+                // shortcut: ay sonu kayar (31 Ocak -> 28 Şubat -> 28 Mart), ilk gün saklanmıyor; düzeltmek için events'e sütun gerekir
                 return time.plusMonths(1).toInstant().toEpochMilli();
             default:
                 return millis;

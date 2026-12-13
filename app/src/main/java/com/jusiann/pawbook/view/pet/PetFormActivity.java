@@ -180,6 +180,8 @@ public class PetFormActivity extends FormActivity {
     }
 
     private void fill(Pet pet) {
+        if (!isScreenAlive())
+            return;
         if (pet == null) {
             finish();
             return;
@@ -235,6 +237,8 @@ public class PetFormActivity extends FormActivity {
     }
 
     private void setNewPhoto(File file) {
+        if (!isScreenAlive())
+            return;
         if (newPhoto != null)
             newPhoto.delete();
         newPhoto = file;
@@ -298,6 +302,8 @@ public class PetFormActivity extends FormActivity {
         setLoading(true);
         petController.savePet(pet, newPhoto, removePhoto && newPhoto == null, savedPet -> {
             saved = true;
+            if (!isScreenAlive())
+                return;
             Toast.makeText(this, R.string.pet_saved, Toast.LENGTH_SHORT).show();
             finish();
         }, this::showError);

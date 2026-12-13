@@ -5,7 +5,6 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -17,10 +16,10 @@ import com.jusiann.pawbook.controller.MemoryController;
 import com.jusiann.pawbook.controller.PetController;
 import com.jusiann.pawbook.model.Memory;
 import com.jusiann.pawbook.model.Pet;
-import com.jusiann.pawbook.util.AppDialog;
 import com.jusiann.pawbook.util.Transitions;
 import com.jusiann.pawbook.view.common.BaseActivity;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class MemoriesActivity extends BaseActivity {
@@ -38,6 +37,7 @@ public class MemoriesActivity extends BaseActivity {
 
     private MemoryController memoryController;
     private MemoryMonthAdapter adapter;
+    private List<Memory> memories = new ArrayList<>();
     private long petId;
 
     @Override
@@ -51,7 +51,8 @@ public class MemoriesActivity extends BaseActivity {
         bindViews();
         setupListeners();
 
-        adapter = new MemoryMonthAdapter(getResources().getInteger(R.integer.memory_columns), this::confirmDelete);
+        adapter = new MemoryMonthAdapter(getResources().getInteger(R.integer.memory_columns), this::openDay,
+                this::delete);
         rvMemories.setLayoutManager(new LinearLayoutManager(this));
         rvMemories.setAdapter(adapter);
         new PetController(this).getPet(petId, this::showPet);
@@ -77,7 +78,14 @@ public class MemoriesActivity extends BaseActivity {
         memoryController.loadMemories(petId, this::showMemories);
     }
 
+    @Override
+    protected View snackbarAnchor() {
+        return fabAdd;
+    }
+
     private void showPet(Pet pet) {
+        if (!isScreenAlive())
+            return;
         if (pet == null) {
             finish();
             return;
@@ -85,17 +93,34 @@ public class MemoriesActivity extends BaseActivity {
         tvPetName.setText(pet.getName());
     }
 
-    private void showMemories(List<Memory> memories) {
+    private void showMemories(List<Memory> loaded) {
+        if (!isScreenAlive())
+            return;
+        memories = new ArrayList<>(loaded);
+        render();
+    }
+
+    private void render() {
         adapter.setMemories(memories);
         tvEmpty.setVisibility(memories.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
+    // PAGER
+    private void openDay(List<Memory> day) {
+        MemoryPager.show(this, day, this::delete);
+    }
+
     // DELETE
-    private void confirmDelete(Memory memory) {
-        AppDialog.confirm(this, R.drawable.ic_delete, R.string.memory_delete_title, R.string.memory_delete_message,
-                R.string.btn_delete, () -> memoryController.deleteMemory(memory, () -> {
-                    Toast.makeText(this, R.string.memory_deleted, Toast.LENGTH_SHORT).show();
-                    memoryController.loadMemories(petId, this::showMemories);
-                }));
+    private void delete(Memory memory) {
+        int index = memories.indexOf(memory);
+        if (index < 0)
+            return;
+        memories.remove(index);
+        render();
+        showUndo(R.string.memory_deleted, () -> {
+            memories.add(Math.min(index, memories.size()), memory);
+            render();
+        }, () -> memoryController.deleteMemory(memory, () -> {
+        }));
     }
 }

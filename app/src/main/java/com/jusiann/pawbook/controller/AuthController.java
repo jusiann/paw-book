@@ -23,6 +23,7 @@ import java.util.function.IntConsumer;
 
 public class AuthController extends BaseController {
     private static final long DEFAULT_EXPIRES_IN_SECONDS = 3600;
+    private static final Object REFRESH_LOCK = new Object();
     private final SessionStore session;
     private final LocalDatabase database;
     private final NotificationScheduler reminders;
@@ -119,21 +120,24 @@ public class AuthController extends BaseController {
 
     // TOKEN
     String getValidToken() throws IOException, JSONException {
-        if (!session.hasSession())
-            return null;
-        if (!session.isAccessTokenExpired())
-            return session.getAccessToken();
+        synchronized (REFRESH_LOCK) {
+            if (!session.hasSession())
+                return null;
+            if (!session.isAccessTokenExpired())
+                return session.getAccessToken();
 
-        JSONObject body = new JSONObject().put("refresh_token", session.getRefreshToken());
-        Response response = SupabaseClient.request("POST", SupabaseClient.AUTH_REFRESH, body.toString(), null);
-        if (response.code >= HttpURLConnection.HTTP_INTERNAL_ERROR)
-            throw new IOException("Auth server error " + response.code);
-        if (!response.isSuccessful()) {
-            session.clear();
-            return null;
+            JSONObject body = new JSONObject().put("refresh_token", session.getRefreshToken());
+            Response response = SupabaseClient.request("POST", SupabaseClient.AUTH_REFRESH, body.toString(), null);
+            // Yalnızca anahtar gerçekten geçersizse çıkış yaptır; 429 gibi geçici hatalar oturumu silmez
+            if (response.code == HttpURLConnection.HTTP_BAD_REQUEST || response.code == HttpURLConnection.HTTP_UNAUTHORIZED) {
+                session.clear();
+                return null;
+            }
+            if (!response.isSuccessful())
+                throw new IOException("Auth server error " + response.code);
+            saveSession(new JSONObject(response.body));
+            return session.getAccessToken();
         }
-        saveSession(new JSONObject(response.body));
-        return session.getAccessToken();
     }
 
     // SESSION
