@@ -26,8 +26,8 @@ import com.jusiann.pawbook.model.EventState;
 import com.jusiann.pawbook.model.Pet;
 import com.jusiann.pawbook.util.Dates;
 import com.jusiann.pawbook.util.Language;
-import com.jusiann.pawbook.util.PetPhotos;
-import com.jusiann.pawbook.view.main.MainActivity;
+import com.jusiann.pawbook.util.Photos;
+import com.jusiann.pawbook.view.MainActivity;
 import com.jusiann.pawbook.view.pet.PetDetailActivity;
 import com.jusiann.pawbook.view.pet.PetWidgetConfigActivity;
 import com.jusiann.pawbook.view.auth.SplashActivity;
@@ -133,7 +133,7 @@ public class PetWidgetProvider extends AppWidgetProvider {
                 showPet(context, views, data.pet, data.next, data.warnDays, shortCountdown, avatarDp(layout));
                 PendingIntent open = TaskStackBuilder.create(context)
                         .addNextIntent(new Intent(context, MainActivity.class))
-                        .addNextIntent(PetDetailActivity.newIntent(context, data.pet.getId()))
+                        .addNextIntent(new Intent(context, PetDetailActivity.class).putExtra("petId", data.pet.id))
                         .getPendingIntent(widgetId, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
                 views.setOnClickPendingIntent(R.id.widgetRoot, open);
                 break;
@@ -164,15 +164,15 @@ public class PetWidgetProvider extends AppWidgetProvider {
             Pet pet = database.getPet(settings.getWidgetPetId(widgetId));
             if (pet == null)
                 return new WidgetData(State.PET_MISSING, null, null, settings.getWarnDays());
-            return new WidgetData(State.PET, pet, nextEvent(database, pet.getId()), settings.getWarnDays());
+            return new WidgetData(State.PET, pet, nextEvent(database, pet.id), settings.getWarnDays());
         }
     }
 
     private static Event nextEvent(LocalDatabase database, long petId) {
         Event next = null;
         for (Event event : database.getEvents())
-            if (event.getPetId() == petId && !event.isDone()
-                    && (next == null || event.getDateTime() < next.getDateTime()))
+            if (event.petId == petId && !event.done
+                    && (next == null || event.dateTime < next.dateTime))
                 next = event;
         return next;
     }
@@ -190,13 +190,13 @@ public class PetWidgetProvider extends AppWidgetProvider {
 
     private static void showAvatar(Context context, RemoteViews views, Pet pet, int sizeDp) {
         float density = context.getResources().getDisplayMetrics().density;
-        Bitmap photo = PetPhotos.roundedThumb(context, pet.getId(), Math.round(sizeDp * density),
+        Bitmap photo = Photos.roundedPetThumb(context, pet.id, Math.round(sizeDp * density),
                 AVATAR_RADIUS_DP * density);
         if (photo != null) {
             views.setImageViewBitmap(R.id.ivSpecies, photo);
             views.setInt(R.id.ivSpecies, "setColorFilter", 0);
         } else {
-            views.setImageViewResource(R.id.ivSpecies, pet.getSpecies().getIconRes());
+            views.setImageViewResource(R.id.ivSpecies, pet.species.iconRes);
             views.setInt(R.id.ivSpecies, "setColorFilter", ContextCompat.getColor(context, R.color.ink));
         }
     }
@@ -206,9 +206,9 @@ public class PetWidgetProvider extends AppWidgetProvider {
         views.setViewVisibility(R.id.tvMessage, View.GONE);
         views.setViewVisibility(R.id.widgetContent, View.VISIBLE);
         showAvatar(context, views, pet, avatarDp);
-        views.setTextViewText(R.id.tvPetName, pet.getName());
+        views.setTextViewText(R.id.tvPetName, pet.name);
         views.setTextViewText(R.id.tvPetInfo, context.getString(R.string.pet_summary,
-                pet.getSpecies().getLabel(context), Dates.formatAge(context, pet.getBirthDate())));
+                pet.species.getLabel(context), Dates.formatAge(context, pet.birthDate)));
 
         boolean hasEvent = next != null;
         views.setViewVisibility(R.id.eventRow, hasEvent ? View.VISIBLE : View.GONE);
@@ -222,9 +222,9 @@ public class PetWidgetProvider extends AppWidgetProvider {
             return;
 
         EventState state = next.getState(warnDays);
-        int color = ContextCompat.getColor(context, state.getColorRes());
-        views.setTextViewText(R.id.tvEventTitle, next.getTitle());
-        views.setImageViewResource(R.id.ivEventType, next.getType().getIconRes());
+        int color = ContextCompat.getColor(context, state.colorRes);
+        views.setTextViewText(R.id.tvEventTitle, next.title);
+        views.setImageViewResource(R.id.ivEventType, next.type.iconRes);
         views.setInt(R.id.ivEventType, "setColorFilter", color);
         views.setTextViewText(R.id.tvCountdown,
                 shortCountdown ? Dates.formatCountdownShort(context, next) : Dates.formatCountdown(context, next));

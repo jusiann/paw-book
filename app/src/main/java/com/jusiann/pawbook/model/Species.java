@@ -9,9 +9,9 @@ public enum Species implements Labeled {
     RABBIT(R.string.species_rabbit, R.drawable.ic_species_rabbit, R.array.vaccines_rabbit),
     FISH(R.string.species_fish, R.drawable.ic_species_fish, 0);
 
-    private final int labelRes;
-    private final int iconRes;
-    private final int vaccinesRes;
+    public final int labelRes;
+    public final int iconRes;
+    public final int vaccinesRes;
 
     Species(int labelRes, int iconRes, int vaccinesRes) {
         this.labelRes = labelRes;
@@ -22,14 +22,6 @@ public enum Species implements Labeled {
     @Override
     public int getLabelRes() {
         return labelRes;
-    }
-
-    public int getIconRes() {
-        return iconRes;
-    }
-
-    public int getVaccinesRes() {
-        return vaccinesRes;
     }
 
     public static Species fromCode(String code) {

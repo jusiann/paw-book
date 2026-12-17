@@ -4,15 +4,16 @@ import android.content.Context;
 
 import com.jusiann.pawbook.util.Dates;
 
-public class Task extends Record {
-    private final DailyTask kind;
-    private final boolean active;
-    private final int hour;
-    private final int minute;
-    private final boolean doneToday;
+public class Task {
+    public final long id;
+    public final DailyTask kind;
+    public final boolean active;
+    public final int hour;
+    public final int minute;
+    public final boolean doneToday;
 
     public Task(long id, DailyTask kind, boolean active, int hour, int minute, boolean doneToday) {
-        super(id);
+        this.id = id;
         this.kind = kind;
         this.active = active;
         this.hour = hour;
@@ -20,36 +21,11 @@ public class Task extends Record {
         this.doneToday = doneToday;
     }
 
-    public DailyTask getKind() {
-        return kind;
-    }
-
     public String getTitle(Context context) {
-        return context.getString(kind.getTitleRes());
-    }
-
-    public int getHour() {
-        return hour;
-    }
-
-    public int getMinute() {
-        return minute;
-    }
-
-    public boolean isActive() {
-        return active;
-    }
-
-    public boolean isDoneToday() {
-        return doneToday;
+        return context.getString(kind.titleRes);
     }
 
     public String getTimeText() {
         return Dates.formatTime(hour, minute);
-    }
-
-    @Override
-    public String toString() {
-        return super.toString() + " " + kind;
     }
 }

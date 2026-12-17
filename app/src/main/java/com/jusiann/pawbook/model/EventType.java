@@ -8,8 +8,8 @@ public enum EventType implements Labeled {
     MEDICINE(R.string.event_type_medicine, R.drawable.ic_event_medicine),
     OTHER(R.string.event_type_other, R.drawable.ic_event_other);
 
-    private final int labelRes;
-    private final int iconRes;
+    public final int labelRes;
+    public final int iconRes;
 
     EventType(int labelRes, int iconRes) {
         this.labelRes = labelRes;
@@ -19,10 +19,6 @@ public enum EventType implements Labeled {
     @Override
     public int getLabelRes() {
         return labelRes;
-    }
-
-    public int getIconRes() {
-        return iconRes;
     }
 
     public static EventType fromCode(String code) {

@@ -1,4 +1,4 @@
-package com.jusiann.pawbook.view.common;
+package com.jusiann.pawbook.view;
 
 import android.content.res.ColorStateList;
 import android.widget.ImageView;
@@ -9,7 +9,6 @@ import androidx.core.widget.ImageViewCompat;
 import com.jusiann.pawbook.R;
 import com.jusiann.pawbook.model.Pet;
 import com.jusiann.pawbook.model.Species;
-import com.jusiann.pawbook.util.PetPhotos;
 import com.jusiann.pawbook.util.Photos;
 
 import java.io.File;
@@ -21,11 +20,11 @@ public final class PetAvatar {
     }
 
     public static void bind(ImageView view, Pet pet) {
-        File photo = PetPhotos.file(view.getContext(), pet.getId());
+        File photo = Photos.petFile(view.getContext(), pet.id);
         if (photo.exists())
             showPhoto(view, photo);
         else
-            showSpecies(view, pet.getSpecies());
+            showSpecies(view, pet.species);
     }
 
     public static void showPhoto(ImageView view, File photo) {
@@ -38,7 +37,7 @@ public final class PetAvatar {
     public static void showSpecies(ImageView view, Species species) {
         view.setTag(null);
         view.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        view.setImageResource(species.getIconRes());
+        view.setImageResource(species.iconRes);
         ImageViewCompat.setImageTintList(view,
                 ColorStateList.valueOf(ContextCompat.getColor(view.getContext(), R.color.ink)));
     }

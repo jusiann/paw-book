@@ -15,7 +15,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.util.List;
 
 public class NotificationScheduler {
     private static final String TAG = "NotificationScheduler";
@@ -50,22 +49,22 @@ public class NotificationScheduler {
 
     public void cancelAll() {
         for (Event event : database.getEvents())
-            cancelEvent(event.getId());
+            cancelEvent(event.id);
         for (Task task : database.getTasks(LocalDate.now().toString()))
-            cancelTask(task.getId());
+            cancelTask(task.id);
         cancelDailyNotifications();
     }
 
     // EVENTS
     public void syncEvent(Event event) {
-        cancelEvent(event.getId());
-        if (event.isDone() || !settings.isNotificationsEnabled())
+        cancelEvent(event.id);
+        if (event.done || !settings.isNotificationsEnabled())
             return;
-        LocalDate eventDay = toLocal(event.getDateTime()).toLocalDate();
+        LocalDate eventDay = toLocal(event.dateTime).toLocalDate();
         long warnAt = toMillis(eventDay.minusDays(settings.getWarnDays()).atTime(WARN_HOUR, 0));
-        schedule(warnAt, code(event.getId(), CODE_WARN), NotificationReceiver.forEvent(context, event.getId(), false));
-        schedule(event.getDateTime(), code(event.getId(), CODE_DUE), NotificationReceiver.forEvent(context, event.getId(), true));
-        schedule(event.getDateTime() - SOON_MS, code(event.getId(), CODE_DUE), NotificationReceiver.forEventSoon(context, event.getId()));
+        schedule(warnAt, code(event.id, CODE_WARN), NotificationReceiver.forEvent(context, event.id, false));
+        schedule(event.dateTime, code(event.id, CODE_DUE), NotificationReceiver.forEvent(context, event.id, true));
+        schedule(event.dateTime - SOON_MS, code(event.id, CODE_DUE), NotificationReceiver.forEventSoon(context, event.id));
     }
 
     public void cancelEvent(long eventId) {
@@ -76,15 +75,15 @@ public class NotificationScheduler {
 
     // TASKS
     public void syncTask(Task task) {
-        cancelTask(task.getId());
-        if (!task.isActive() || !settings.isNotificationsEnabled())
+        cancelTask(task.id);
+        if (!task.active || !settings.isNotificationsEnabled())
             return;
-        LocalDateTime due = nextOccurrence(task.getHour(), task.getMinute());
-        schedule(toMillis(due), code(task.getId(), CODE_TASK), NotificationReceiver.forTask(context, task.getId()));
+        LocalDateTime due = nextOccurrence(task.hour, task.minute);
+        schedule(toMillis(due), code(task.id, CODE_TASK), NotificationReceiver.forTask(context, task.id));
         LocalDateTime soon = due.minusNanos(SOON_MS * 1_000_000);
         if (!soon.isAfter(LocalDateTime.now()))
             soon = soon.plusDays(1);
-        schedule(toMillis(soon), code(task.getId(), CODE_TASK), NotificationReceiver.forTaskSoon(context, task.getId()));
+        schedule(toMillis(soon), code(task.id, CODE_TASK), NotificationReceiver.forTaskSoon(context, task.id));
     }
 
     public void cancelTask(long taskId) {

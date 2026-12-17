@@ -10,8 +10,8 @@ import androidx.core.os.LocaleListCompat;
 import java.util.Locale;
 
 public final class Language {
-    public static final String TURKISH = "tr";
-    public static final String ENGLISH = "en";
+    private static final String TURKISH = "tr";
+    private static final String ENGLISH = "en";
 
     private Language() {
     }

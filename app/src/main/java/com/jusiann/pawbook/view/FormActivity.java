@@ -1,4 +1,4 @@
-package com.jusiann.pawbook.view.common;
+package com.jusiann.pawbook.view;
 
 import android.os.Bundle;
 import android.view.View;

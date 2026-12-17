@@ -4,7 +4,12 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.BitmapShader;
+import android.graphics.Canvas;
 import android.graphics.Matrix;
+import android.graphics.Paint;
+import android.graphics.RectF;
+import android.graphics.Shader;
 import android.media.ExifInterface;
 import android.net.Uri;
 import android.os.Handler;
@@ -24,7 +29,9 @@ import java.util.concurrent.Executors;
 
 @SuppressLint("ExifInterface")
 public final class Photos {
-    private static final String DIR = "memories";
+    private static final String MEMORY_DIR = "memories";
+    private static final String PET_DIR = "pets";
+    private static final String TEMP_PREFIX = "tmp-";
     private static final String AUTHORITY_SUFFIX = ".fileprovider";
     private static final ExecutorService DECODER = Executors.newSingleThreadExecutor();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
@@ -32,27 +39,29 @@ public final class Photos {
     private Photos() {
     }
 
-    private static File dir(Context context) {
-        File dir = new File(context.getFilesDir(), DIR);
+    private static File dir(Context context, String name) {
+        File dir = new File(context.getFilesDir(), name);
         if (!dir.exists())
             dir.mkdirs();
         return dir;
     }
 
-    public static File newFile(Context context) {
-        return new File(dir(context), UUID.randomUUID() + ".jpg");
+    // MEMORY PHOTOS
+    public static File newMemoryFile(Context context) {
+        return new File(dir(context, MEMORY_DIR), UUID.randomUUID() + ".jpg");
     }
 
     public static Uri uriFor(Context context, File file) {
         return FileProvider.getUriForFile(context, context.getPackageName() + AUTHORITY_SUFFIX, file);
     }
 
-    public static File copy(Context context, Uri source) throws IOException {
-        File target = newFile(context);
+    public static File copyMemory(Context context, Uri source) throws IOException {
+        File target = newMemoryFile(context);
         copyTo(context, source, target);
         return target;
     }
 
+    // FILES
     public static void copyTo(Context context, Uri source, File target) throws IOException {
         try (InputStream input = context.getContentResolver().openInputStream(source);
              OutputStream output = new FileOutputStream(target)) {
@@ -113,10 +122,53 @@ public final class Photos {
             new File(path).delete();
     }
 
-    public static void deleteAll(Context context) {
-        File[] files = dir(context).listFiles();
-        if (files != null)
-            for (File file : files)
-                file.delete();
+    // PET PHOTOS
+    // Dosya adı hayvanın id'si
+    public static File petFile(Context context, long petId) {
+        return new File(dir(context, PET_DIR), petId + ".jpg");
+    }
+
+    public static boolean hasPetPhoto(Context context, long petId) {
+        return petFile(context, petId).exists();
+    }
+
+    public static File newPetTempFile(Context context) {
+        return new File(dir(context, PET_DIR), TEMP_PREFIX + UUID.randomUUID() + ".jpg");
+    }
+
+    public static File importPetPhoto(Context context, Uri uri) throws IOException {
+        File temp = newPetTempFile(context);
+        copyTo(context, uri, temp);
+        return temp;
+    }
+
+    public static void attachPetPhoto(Context context, File temp, long petId) {
+        File target = petFile(context, petId);
+        target.delete();
+        temp.renameTo(target);
+    }
+
+    public static void removePetPhoto(Context context, long petId) {
+        petFile(context, petId).delete();
+    }
+
+    public static Bitmap roundedPetThumb(Context context, long petId, int sizePx, float radiusPx) {
+        File file = petFile(context, petId);
+        if (!file.exists())
+            return null;
+        Bitmap source = load(file.getAbsolutePath(), sizePx);
+        if (source == null)
+            return null;
+        float scale = sizePx / (float) Math.min(source.getWidth(), source.getHeight());
+        Matrix matrix = new Matrix();
+        matrix.setScale(scale, scale);
+        matrix.postTranslate((sizePx - source.getWidth() * scale) / 2f, (sizePx - source.getHeight() * scale) / 2f);
+        BitmapShader shader = new BitmapShader(source, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+        shader.setLocalMatrix(matrix);
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paint.setShader(shader);
+        Bitmap result = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888);
+        new Canvas(result).drawRoundRect(new RectF(0, 0, sizePx, sizePx), radiusPx, radiusPx, paint);
+        return result;
     }
 }

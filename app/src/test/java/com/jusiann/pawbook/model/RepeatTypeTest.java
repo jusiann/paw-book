@@ -1,8 +1,6 @@
-package com.jusiann.pawbook;
+package com.jusiann.pawbook.model;
 
 import static org.junit.Assert.assertEquals;
-
-import com.jusiann.pawbook.model.RepeatType;
 
 import org.junit.Test;
 
@@ -25,5 +23,11 @@ public class RepeatTypeTest {
     @Test
     public void monthlyClampsToEndOfShortMonth() {
         assertEquals(at(2027, 2, 28), RepeatType.MONTHLY.next(at(2027, 1, 31)));
+    }
+    @Test
+    public void unknownCodeFallsBackToNone() {
+        assertEquals(RepeatType.WEEKLY, RepeatType.fromCode("WEEKLY"));
+        assertEquals(RepeatType.NONE, RepeatType.fromCode("YEARLY"));
+        assertEquals(RepeatType.NONE, RepeatType.fromCode(null));
     }
 }

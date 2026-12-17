@@ -1,14 +1,11 @@
-package com.jusiann.pawbook.view.memory;
+package com.jusiann.pawbook.view.pet;
 
-import android.content.Context;
-import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.PickVisualMediaRequest;
@@ -18,22 +15,17 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.jusiann.pawbook.R;
-import com.jusiann.pawbook.controller.MemoryController;
+import com.jusiann.pawbook.controller.PetController;
+import com.jusiann.pawbook.util.AppToast;
 import com.jusiann.pawbook.util.Forms;
 import com.jusiann.pawbook.util.Photos;
-import com.jusiann.pawbook.util.Validators;
-import com.jusiann.pawbook.view.common.FormActivity;
+import com.jusiann.pawbook.view.FormActivity;
 
 import java.io.File;
 
 public class MemoryFormActivity extends FormActivity {
-    private static final String EXTRA_PET_ID = "petId";
     private static final String STATE_PHOTO = "photo";
     private static final String STATE_PENDING = "pending";
-
-    public static Intent newIntent(Context context, long petId) {
-        return new Intent(context, MemoryFormActivity.class).putExtra(EXTRA_PET_ID, petId);
-    }
 
     private ImageView ivPhoto;
     private View photoHint;
@@ -46,7 +38,7 @@ public class MemoryFormActivity extends FormActivity {
     private MaterialButton btnBack;
     private ProgressBar pbLoading;
 
-    private MemoryController memoryController;
+    private PetController petController;
     private long petId;
     private File photo;
     private File pendingCameraFile;
@@ -66,7 +58,7 @@ public class MemoryFormActivity extends FormActivity {
 
             registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), uri -> {
                 if (uri != null)
-                    memoryController.importPhoto(uri, this::setPhoto, this::showError);
+                    petController.importMemoryPhoto(uri, this::setPhoto, this::showError);
             });
 
     @Override
@@ -74,24 +66,9 @@ public class MemoryFormActivity extends FormActivity {
         super.onCreate(savedInstanceState);
         setScreen(R.layout.activity_memory_form, true);
 
-        memoryController = new MemoryController(this);
-        petId = getIntent().getLongExtra(EXTRA_PET_ID, 0);
+        petController = new PetController(this);
+        petId = getIntent().getLongExtra("petId", 0);
 
-        bindViews();
-        setupListeners();
-        setupForm(btnSave, pbLoading, tilNote);
-
-        if (savedInstanceState != null) {
-            String saved = savedInstanceState.getString(STATE_PHOTO);
-            if (saved != null)
-                setPhoto(new File(saved));
-            String pending = savedInstanceState.getString(STATE_PENDING);
-            if (pending != null)
-                pendingCameraFile = new File(pending);
-        }
-    }
-
-    private void bindViews() {
         ivPhoto = findViewById(R.id.ivPhoto);
         photoHint = findViewById(R.id.photoHint);
         tvPhotoError = findViewById(R.id.tvPhotoError);
@@ -102,9 +79,7 @@ public class MemoryFormActivity extends FormActivity {
         btnSave = findViewById(R.id.btnSave);
         btnBack = findViewById(R.id.btnBack);
         pbLoading = findViewById(R.id.pbLoading);
-    }
 
-    private void setupListeners() {
         btnBack.setOnClickListener(e -> finish());
         btnSave.setOnClickListener(e -> save());
         btnCamera.setOnClickListener(e -> openCamera());
@@ -112,6 +87,16 @@ public class MemoryFormActivity extends FormActivity {
                 .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
                 .build()));
         ivPhoto.setOnClickListener(e -> openCamera());
+        setupForm(btnSave, pbLoading, tilNote);
+
+        if (savedInstanceState != null) {
+            String saved = savedInstanceState.getString(STATE_PHOTO);
+            if (saved != null)
+                setPhoto(new File(saved));
+            String pending = savedInstanceState.getString(STATE_PENDING);
+            if (pending != null)
+                pendingCameraFile = new File(pending);
+        }
     }
 
     @Override
@@ -130,7 +115,7 @@ public class MemoryFormActivity extends FormActivity {
 
     // PHOTO
     private void openCamera() {
-        pendingCameraFile = Photos.newFile(this);
+        pendingCameraFile = Photos.newMemoryFile(this);
         cameraLauncher.launch(Photos.uriFor(this, pendingCameraFile));
     }
 
@@ -149,17 +134,17 @@ public class MemoryFormActivity extends FormActivity {
     private void save() {
         String note = Forms.text(etNote);
         tvPhotoError.setVisibility(photo == null ? View.VISIBLE : View.GONE);
-        boolean valid = Forms.showError(tilNote, Validators.validateMemoryNote(note)) & photo != null;
+        boolean valid = Forms.showError(tilNote, note.isEmpty() ? R.string.err_memory_note_empty : null) & photo != null;
         if (!valid)
             return;
 
         Forms.hideKeyboard(btnSave);
         setLoading(true);
-        memoryController.addMemory(petId, photo, note, () -> {
+        petController.addMemory(petId, photo, note, () -> {
             saved = true;
             if (!isScreenAlive())
                 return;
-            Toast.makeText(this, R.string.memory_saved, Toast.LENGTH_SHORT).show();
+            AppToast.show(this, R.string.memory_saved);
             finish();
         }, messageRes -> {
             setLoading(false);

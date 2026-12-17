@@ -10,7 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.jusiann.pawbook.R;
-import com.jusiann.pawbook.util.Transitions;
+import com.jusiann.pawbook.util.Animations;
 
 import java.util.List;
 
@@ -63,7 +63,7 @@ public class TodayHeaderAdapter extends RecyclerView.Adapter<TodayHeaderAdapter.
         holder.tvProgress.setText(holder.itemView.getContext().getString(R.string.today_progress, done, total));
         int progress = total == 0 ? 0 : done * 100 / total;
         if (animate && shownProgress >= 0)
-            Transitions.animateProgress(holder.pbToday, progress);
+            holder.pbToday.setProgress(progress, true);
         else
             holder.pbToday.setProgress(progress);
         shownProgress = progress;
@@ -71,7 +71,7 @@ public class TodayHeaderAdapter extends RecyclerView.Adapter<TodayHeaderAdapter.
         holder.tvStreak.setText(holder.itemView.getResources()
                 .getQuantityString(R.plurals.today_streak, streak, streak));
         if (animate && shownStreak >= 0 && streak > shownStreak)
-            Transitions.pop(holder.ivStreak);
+            Animations.pop(holder.ivStreak);
         shownStreak = streak;
     }
 

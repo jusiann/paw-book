@@ -6,14 +6,15 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-public class Event extends Record {
-    public static final Comparator<Event> PENDING_FIRST = Comparator.comparing(Event::isDone)
-            .thenComparingLong(event -> event.isDone() ? -event.getDateTime() : event.getDateTime());
+public class Event {
+    public final long id;
+    public static final Comparator<Event> PENDING_FIRST = Comparator.comparing((Event event) -> event.done)
+            .thenComparingLong(event -> event.done ? -event.dateTime : event.dateTime);
 
     public static List<Event> withStatus(List<Event> events, boolean done) {
         List<Event> result = new ArrayList<>();
         for (Event event : events)
-            if (event.isDone() == done)
+            if (event.done == done)
                 result.add(event);
         result.sort(PENDING_FIRST);
         return result;
@@ -21,18 +22,18 @@ public class Event extends Record {
 
     private static final int MIN_PROGRESS = 4;
 
-    private final long petId;
-    private final EventType type;
-    private final String title;
-    private final long dateTime;
-    private final String note;
-    private final boolean done;
-    private final RepeatType repeatType;
-    private final long createdAt;
+    public final long petId;
+    public final EventType type;
+    public final String title;
+    public final long dateTime;
+    public final String note;
+    public final boolean done;
+    public final RepeatType repeatType;
+    public final long createdAt;
 
     public Event(long id, long petId, EventType type, String title, long dateTime, String note, boolean done,
                  RepeatType repeatType, long createdAt) {
-        super(id);
+        this.id = id;
         this.petId = petId;
         this.type = type;
         this.title = title;
@@ -41,38 +42,6 @@ public class Event extends Record {
         this.done = done;
         this.repeatType = repeatType;
         this.createdAt = createdAt;
-    }
-
-    public long getPetId() {
-        return petId;
-    }
-
-    public EventType getType() {
-        return type;
-    }
-
-    public String getTitle() {
-        return title;
-    }
-
-    public long getDateTime() {
-        return dateTime;
-    }
-
-    public String getNote() {
-        return note;
-    }
-
-    public boolean isDone() {
-        return done;
-    }
-
-    public RepeatType getRepeatType() {
-        return repeatType;
-    }
-
-    public long getCreatedAt() {
-        return createdAt;
     }
 
     // STATE
@@ -98,15 +67,10 @@ public class Event extends Record {
     }
 
     public Event markDone() {
-        return new Event(getId(), petId, type, title, dateTime, note, true, repeatType, createdAt);
+        return new Event(id, petId, type, title, dateTime, note, true, repeatType, createdAt);
     }
 
     public Event nextRepeat() {
         return new Event(0, petId, type, title, repeatType.next(dateTime), note, false, repeatType, 0);
-    }
-
-    @Override
-    public String toString() {
-        return super.toString() + " " + title;
     }
 }

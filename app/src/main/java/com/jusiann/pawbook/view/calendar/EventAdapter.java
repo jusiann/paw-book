@@ -65,19 +65,19 @@ public class EventAdapter extends RecyclerView.Adapter<EventAdapter.EventViewHol
     public void onBindViewHolder(@NonNull EventViewHolder holder, int position) {
         Event event = events.get(position);
         Context context = holder.itemView.getContext();
-        String petName = petNames.get(event.getPetId());
+        String petName = petNames.get(event.petId);
 
-        holder.ivEventType.setImageResource(event.getType().getIconRes());
+        holder.ivEventType.setImageResource(event.type.iconRes);
         holder.ivEventType.setImageTintList(
-                ColorStateList.valueOf(ContextCompat.getColor(context, event.getState(warnDays).getColorRes())));
+                ColorStateList.valueOf(ContextCompat.getColor(context, event.getState(warnDays).colorRes)));
         holder.tvEventTitle.setText(petName == null
-                ? event.getTitle()
-                : context.getString(R.string.event_summary, petName, event.getTitle()));
+                ? event.title
+                : context.getString(R.string.event_summary, petName, event.title));
         holder.tvEventInfo.setText(context.getString(R.string.event_summary,
-                Dates.formatDateTime(context, event.getDateTime()), Dates.formatCountdown(context, event)));
+                Dates.formatDateTime(context, event.dateTime), Dates.formatCountdown(context, event)));
 
-        holder.itemView.setAlpha(event.isDone() ? DONE_ALPHA : 1f);
-        holder.btnComplete.setVisibility(event.isDone() ? View.GONE : View.VISIBLE);
+        holder.itemView.setAlpha(event.done ? DONE_ALPHA : 1f);
+        holder.btnComplete.setVisibility(event.done ? View.GONE : View.VISIBLE);
         holder.btnComplete.setEnabled(true);
         holder.btnComplete.setOnClickListener(e -> {
             e.setEnabled(false);

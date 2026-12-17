@@ -8,14 +8,10 @@ public enum EventState {
     UPCOMING(R.color.accent),
     DONE(R.color.ink_hint);
 
-    private final int colorRes;
+    public final int colorRes;
 
     EventState(int colorRes) {
         this.colorRes = colorRes;
-    }
-
-    public int getColorRes() {
-        return colorRes;
     }
 
     public static EventState of(boolean done, long daysUntil, int warnDays) {

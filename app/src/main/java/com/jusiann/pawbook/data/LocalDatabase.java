@@ -14,13 +14,16 @@ import com.jusiann.pawbook.model.RepeatType;
 import com.jusiann.pawbook.model.DailyTask;
 import com.jusiann.pawbook.model.Task;
 import com.jusiann.pawbook.model.Species;
+import com.jusiann.pawbook.model.User;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 public class LocalDatabase extends SQLiteOpenHelper {
-    private static final String DB_NAME = "pawbook.db";
+    private static final String DB_PREFIX = "pawbook_";
+    private static final String DB_SUFFIX = ".db";
+    private static final String GUEST = "guest";
     private static final int DB_VERSION = 7;
 
     private static final String TABLE_PETS = "pets";
@@ -49,28 +52,40 @@ public class LocalDatabase extends SQLiteOpenHelper {
     private static final String COL_TASK_ID = "task_id";
     private static final String COL_DATE = "date";
     private static final String COL_CREATED_ON = "created_on";
-    private static final String OLD_TASK_DATE = "2000-01-01";
     private static final String COL_PHOTO_PATH = "photo_path";
 
     private static LocalDatabase instance;
+    private static String instanceName;
+
+    // Her kullanıcının ayrı dosyası var
+    // Misafir çıkışında dosya tamamen silinir
+    public static synchronized void deleteCurrent(Context context) {
+        if (instance != null)
+            instance.close();
+        if (instanceName != null)
+            context.getApplicationContext().deleteDatabase(instanceName);
+        instance = null;
+        instanceName = null;
+    }
 
     public static synchronized LocalDatabase getInstance(Context context) {
-        if (instance == null)
-            instance = new LocalDatabase(context.getApplicationContext());
+        Context app = context.getApplicationContext();
+        User user = new SessionStore(app).getUser();
+        String name = DB_PREFIX + (user == null ? GUEST : user.id) + DB_SUFFIX;
+        if (!name.equals(instanceName)) {
+            instance = new LocalDatabase(app, name);
+            instanceName = name;
+        }
         return instance;
     }
 
-    private LocalDatabase(Context context) {
-        super(context, DB_NAME, null, DB_VERSION);
+    // Paket içi: testler kendi dosyasını açabilsin
+    LocalDatabase(Context context, String name) {
+        super(context, name, null, DB_VERSION);
     }
 
     @Override
     public void onCreate(SQLiteDatabase db) {
-        createCopyTables(db);
-        createLocalTables(db);
-    }
-
-    private void createCopyTables(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE " + TABLE_PETS + " ("
                 + COL_ID + " INTEGER PRIMARY KEY, "
                 + COL_NAME + " TEXT NOT NULL, "
@@ -89,20 +104,17 @@ public class LocalDatabase extends SQLiteOpenHelper {
                 + COL_DONE + " INTEGER NOT NULL, "
                 + COL_REPEAT_TYPE + " TEXT NOT NULL, "
                 + COL_CREATED_AT + " INTEGER NOT NULL)");
-    }
-
-    private void createLocalTables(SQLiteDatabase db) {
-        db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_TASKS + " ("
+        db.execSQL("CREATE TABLE " + TABLE_TASKS + " ("
                 + COL_ID + " INTEGER PRIMARY KEY, "
                 + COL_ACTIVE + " INTEGER NOT NULL, "
                 + COL_HOUR + " INTEGER NOT NULL, "
                 + COL_MINUTE + " INTEGER NOT NULL, "
-                + COL_CREATED_ON + " TEXT NOT NULL DEFAULT '" + OLD_TASK_DATE + "')");
-        db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_TASK_LOGS + " ("
+                + COL_CREATED_ON + " TEXT NOT NULL)");
+        db.execSQL("CREATE TABLE " + TABLE_TASK_LOGS + " ("
                 + COL_TASK_ID + " INTEGER NOT NULL, "
                 + COL_DATE + " TEXT NOT NULL, "
                 + "PRIMARY KEY (" + COL_TASK_ID + ", " + COL_DATE + "))");
-        db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_MEMORIES + " ("
+        db.execSQL("CREATE TABLE " + TABLE_MEMORIES + " ("
                 + COL_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + COL_PET_ID + " INTEGER NOT NULL, "
                 + COL_PHOTO_PATH + " TEXT NOT NULL, "
@@ -110,23 +122,9 @@ public class LocalDatabase extends SQLiteOpenHelper {
                 + COL_DATE + " TEXT NOT NULL)");
     }
 
+    // Şema son hâlinde; yükseltilecek eski sürüm yok
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_PETS);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_EVENTS);
-        if (oldVersion < 6) {
-            db.execSQL("DROP TABLE IF EXISTS " + TABLE_TASKS);
-            db.execSQL("DROP TABLE IF EXISTS " + TABLE_TASK_LOGS);
-        }
-        if (oldVersion == 6) {
-            db.execSQL("ALTER TABLE " + TABLE_TASKS + " ADD COLUMN " + COL_HOUR + " INTEGER NOT NULL DEFAULT 0");
-            db.execSQL("ALTER TABLE " + TABLE_TASKS + " ADD COLUMN " + COL_MINUTE + " INTEGER NOT NULL DEFAULT 0");
-            for (DailyTask kind : DailyTask.values())
-                db.execSQL("UPDATE " + TABLE_TASKS + " SET " + COL_HOUR + " = " + kind.getHour() + ", " + COL_MINUTE
-                        + " = " + kind.getMinute() + " WHERE " + COL_ID + " = " + kind.getId());
-        }
-        createCopyTables(db);
-        createLocalTables(db);
     }
 
     // PETS
@@ -147,7 +145,11 @@ public class LocalDatabase extends SQLiteOpenHelper {
     }
 
     public void savePet(Pet pet) {
-        getWritableDatabase().insertWithOnConflict(TABLE_PETS, null, toValues(pet), SQLiteDatabase.CONFLICT_REPLACE);
+        getWritableDatabase().insert(TABLE_PETS, null, toValues(pet));
+    }
+
+    public void updatePet(Pet pet) {
+        getWritableDatabase().update(TABLE_PETS, toValues(pet), COL_ID + " = ?", new String[]{String.valueOf(pet.id)});
     }
 
     public void deletePet(long id) {
@@ -189,7 +191,11 @@ public class LocalDatabase extends SQLiteOpenHelper {
     }
 
     public void saveEvent(Event event) {
-        getWritableDatabase().insertWithOnConflict(TABLE_EVENTS, null, toValues(event), SQLiteDatabase.CONFLICT_REPLACE);
+        getWritableDatabase().insert(TABLE_EVENTS, null, toValues(event));
+    }
+
+    public void updateEvent(Event event) {
+        getWritableDatabase().update(TABLE_EVENTS, toValues(event), COL_ID + " = ?", new String[]{String.valueOf(event.id)});
     }
 
     public void deleteEvent(long id) {
@@ -219,9 +225,10 @@ public class LocalDatabase extends SQLiteOpenHelper {
         for (DailyTask kind : DailyTask.values()) {
             ContentValues values = new ContentValues();
             values.put(COL_ID, kind.getId());
-            values.put(COL_ACTIVE, kind.isActiveByDefault() ? 1 : 0);
-            values.put(COL_HOUR, kind.getHour());
-            values.put(COL_MINUTE, kind.getMinute());
+            values.put(COL_ACTIVE, kind.activeByDefault ? 1 : 0);
+            values.put(COL_HOUR, kind.hour);
+            values.put(COL_MINUTE, kind.minute);
+            values.put(COL_CREATED_ON, LocalDate.now().toString());
             db.insertWithOnConflict(TABLE_TASKS, null, values, SQLiteDatabase.CONFLICT_IGNORE);
         }
     }
@@ -240,7 +247,7 @@ public class LocalDatabase extends SQLiteOpenHelper {
 
     public Task getTask(long id) {
         for (Task task : getTasks(LocalDate.now().toString()))
-            if (task.getId() == id)
+            if (task.id == id)
                 return task;
         return null;
     }
@@ -289,15 +296,6 @@ public class LocalDatabase extends SQLiteOpenHelper {
         }
     }
 
-    public void clear() {
-        SQLiteDatabase db = getWritableDatabase();
-        db.delete(TABLE_PETS, null, null);
-        db.delete(TABLE_EVENTS, null, null);
-        db.delete(TABLE_TASKS, null, null);
-        db.delete(TABLE_TASK_LOGS, null, null);
-        db.delete(TABLE_MEMORIES, null, null);
-    }
-
     // MEMORIES
     public List<Memory> getMemories(long petId) {
         List<Memory> memories = new ArrayList<>();
@@ -314,10 +312,10 @@ public class LocalDatabase extends SQLiteOpenHelper {
 
     public boolean addMemory(Memory memory) {
         ContentValues values = new ContentValues();
-        values.put(COL_PET_ID, memory.getPetId());
-        values.put(COL_PHOTO_PATH, memory.getPhotoPath());
-        values.put(COL_NOTE, memory.getNote());
-        values.put(COL_DATE, memory.getDate());
+        values.put(COL_PET_ID, memory.petId);
+        values.put(COL_PHOTO_PATH, memory.photoPath);
+        values.put(COL_NOTE, memory.note);
+        values.put(COL_DATE, memory.date);
         long result = getWritableDatabase().insert(TABLE_MEMORIES, null, values);
         return result != -1;
     }
@@ -329,13 +327,13 @@ public class LocalDatabase extends SQLiteOpenHelper {
     // MAPPING
     private static ContentValues toValues(Pet pet) {
         ContentValues values = new ContentValues();
-        values.put(COL_ID, pet.getId());
-        values.put(COL_NAME, pet.getName());
-        values.put(COL_SPECIES, pet.getSpecies().name());
-        values.put(COL_BREED, pet.getBreed());
-        values.put(COL_BIRTH_DATE, pet.getBirthDate());
-        values.put(COL_WEIGHT, pet.getWeight());
-        values.put(COL_NOTE, pet.getNote());
+        values.put(COL_ID, pet.id);
+        values.put(COL_NAME, pet.name);
+        values.put(COL_SPECIES, pet.species.name());
+        values.put(COL_BREED, pet.breed);
+        values.put(COL_BIRTH_DATE, pet.birthDate);
+        values.put(COL_WEIGHT, pet.weight);
+        values.put(COL_NOTE, pet.note);
         return values;
     }
 
@@ -352,15 +350,15 @@ public class LocalDatabase extends SQLiteOpenHelper {
 
     private static ContentValues toValues(Event event) {
         ContentValues values = new ContentValues();
-        values.put(COL_ID, event.getId());
-        values.put(COL_PET_ID, event.getPetId());
-        values.put(COL_TYPE, event.getType().name());
-        values.put(COL_TITLE, event.getTitle());
-        values.put(COL_DATE_TIME, event.getDateTime());
-        values.put(COL_NOTE, event.getNote());
-        values.put(COL_DONE, event.isDone() ? 1 : 0);
-        values.put(COL_REPEAT_TYPE, event.getRepeatType().name());
-        values.put(COL_CREATED_AT, event.getCreatedAt());
+        values.put(COL_ID, event.id);
+        values.put(COL_PET_ID, event.petId);
+        values.put(COL_TYPE, event.type.name());
+        values.put(COL_TITLE, event.title);
+        values.put(COL_DATE_TIME, event.dateTime);
+        values.put(COL_NOTE, event.note);
+        values.put(COL_DONE, event.done ? 1 : 0);
+        values.put(COL_REPEAT_TYPE, event.repeatType.name());
+        values.put(COL_CREATED_AT, event.createdAt);
         return values;
     }
 

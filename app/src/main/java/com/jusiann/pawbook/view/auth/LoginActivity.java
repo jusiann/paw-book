@@ -2,6 +2,7 @@ package com.jusiann.pawbook.view.auth;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Patterns;
 import android.view.inputmethod.EditorInfo;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
@@ -14,10 +15,9 @@ import com.jusiann.pawbook.R;
 import com.jusiann.pawbook.controller.AuthController;
 import com.jusiann.pawbook.util.Forms;
 import com.jusiann.pawbook.util.Language;
-import com.jusiann.pawbook.util.Transitions;
-import com.jusiann.pawbook.util.Validators;
-import com.jusiann.pawbook.view.common.FormActivity;
-import com.jusiann.pawbook.view.main.MainActivity;
+import com.jusiann.pawbook.util.Animations;
+import com.jusiann.pawbook.view.FormActivity;
+import com.jusiann.pawbook.view.MainActivity;
 
 public class LoginActivity extends FormActivity {
     private TextInputLayout tilEmail;
@@ -30,6 +30,7 @@ public class LoginActivity extends FormActivity {
     private ImageView ivLogo;
     private TextView tvAppName;
     private MaterialButton btnLanguage;
+    private MaterialButton btnGuest;
 
     private AuthController authController;
 
@@ -40,18 +41,6 @@ public class LoginActivity extends FormActivity {
 
         authController = new AuthController(this);
 
-        bindViews();
-        setupListeners();
-
-        if (savedInstanceState == null) {
-            Transitions.revealUp(findViewById(R.id.formContainer), findViewById(R.id.footer));
-            askNotificationPermission();
-        }
-
-        setupForm(btnLogin, pbLoading, tilEmail, tilPassword);
-    }
-
-    private void bindViews() {
         tilEmail = findViewById(R.id.tilEmail);
         tilPassword = findViewById(R.id.tilPassword);
         etEmail = findViewById(R.id.etEmail);
@@ -62,19 +51,29 @@ public class LoginActivity extends FormActivity {
         ivLogo = findViewById(R.id.ivLogo);
         tvAppName = findViewById(R.id.tvAppName);
         btnLanguage = findViewById(R.id.btnLanguage);
-    }
+        btnGuest = findViewById(R.id.btnGuest);
 
-    private void setupListeners() {
         btnLogin.setOnClickListener(e -> login());
+        btnGuest.setOnClickListener(e -> {
+            authController.loginAsGuest();
+            openHome();
+        });
         btnLanguage.setOnClickListener(e -> Language.toggle());
         tvGoRegister.setOnClickListener(e ->
-                Transitions.startWithLogo(this, new Intent(this, RegisterActivity.class), ivLogo, tvAppName));
+                Animations.startWithLogo(this, new Intent(this, RegisterActivity.class), ivLogo, tvAppName));
         etPassword.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId != EditorInfo.IME_ACTION_DONE)
                 return false;
             login();
             return true;
         });
+
+        if (savedInstanceState == null) {
+            Animations.revealUp(findViewById(R.id.formContainer), findViewById(R.id.footer));
+            askNotificationPermission();
+        }
+
+        setupForm(btnLogin, pbLoading, tilEmail, tilPassword);
     }
 
     // SIGN IN
@@ -82,8 +81,13 @@ public class LoginActivity extends FormActivity {
         String email = Forms.text(etEmail);
         String password = Forms.raw(etPassword);
 
-        boolean valid = Forms.showError(tilEmail, Validators.validateEmail(email))
-                & Forms.showError(tilPassword, Validators.validatePasswordFilled(password));
+        Integer emailError = null;
+        if (email.isEmpty())
+            emailError = R.string.err_email_empty;
+        else if (!Patterns.EMAIL_ADDRESS.matcher(email).matches())
+            emailError = R.string.err_email_invalid;
+        boolean valid = Forms.showError(tilEmail, emailError)
+                & Forms.showError(tilPassword, password.isEmpty() ? R.string.err_password_empty : null);
         if (!valid)
             return;
 
@@ -97,6 +101,6 @@ public class LoginActivity extends FormActivity {
             return;
         Intent intent = new Intent(this, MainActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        Transitions.startWithFade(this, intent);
+        Animations.startWithFade(this, intent);
     }
 }

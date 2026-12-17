@@ -1,4 +1,4 @@
-package com.jusiann.pawbook.view.memory;
+package com.jusiann.pawbook.view.pet;
 
 import android.app.Activity;
 import android.graphics.Color;
@@ -24,35 +24,33 @@ import com.jusiann.pawbook.util.Photos;
 
 import java.util.List;
 import java.util.function.Consumer;
-
-// Aynı günün fotoğraflarını kitap gibi yana kaydırarak gösteren pencere
-public final class MemoryPager {
+public final class MemoryViewer {
     private static final int MAX_WIDTH_DP = 400;
     private static final int SIDE_MARGIN_DP = 24;
 
-    private MemoryPager() {
+    private MemoryViewer() {
     }
 
     public static void show(Activity activity, List<Memory> day, Consumer<Memory> onDelete) {
-        View view = LayoutInflater.from(activity).inflate(R.layout.dialog_memory_pager, null);
-        TextView tvCounter = view.findViewById(R.id.tvPagerCounter);
-        RecyclerView rvPager = view.findViewById(R.id.rvPager);
+        View view = LayoutInflater.from(activity).inflate(R.layout.dialog_memory_viewer, null);
+        TextView tvCounter = view.findViewById(R.id.tvViewerCounter);
+        RecyclerView rvViewer = view.findViewById(R.id.rvViewer);
 
         AlertDialog dialog = new AlertDialog.Builder(activity, R.style.ThemeOverlay_PawBook_Dialog)
                 .setView(view)
                 .create();
 
         LinearLayoutManager layoutManager = new LinearLayoutManager(activity, LinearLayoutManager.HORIZONTAL, false);
-        rvPager.setLayoutManager(layoutManager);
-        rvPager.setAdapter(new PageAdapter(day, memory -> {
+        rvViewer.setLayoutManager(layoutManager);
+        rvViewer.setAdapter(new PageAdapter(day, memory -> {
             dialog.dismiss();
             onDelete.accept(memory);
         }));
         PagerSnapHelper snapHelper = new PagerSnapHelper();
-        snapHelper.attachToRecyclerView(rvPager);
+        snapHelper.attachToRecyclerView(rvViewer);
 
         showCounter(activity, tvCounter, 0, day.size());
-        rvPager.addOnScrollListener(new RecyclerView.OnScrollListener() {
+        rvViewer.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
                 View snapped = snapHelper.findSnapView(layoutManager);
@@ -73,7 +71,7 @@ public final class MemoryPager {
     }
 
     private static void showCounter(Activity activity, TextView tvCounter, int position, int total) {
-        tvCounter.setText(activity.getString(R.string.memory_pager_counter, position + 1, total));
+        tvCounter.setText(activity.getString(R.string.memory_viewer_counter, position + 1, total));
     }
 
     private static class PageAdapter extends RecyclerView.Adapter<PageAdapter.PageViewHolder> {
@@ -95,10 +93,10 @@ public final class MemoryPager {
         @Override
         public void onBindViewHolder(@NonNull PageViewHolder holder, int position) {
             Memory memory = memories.get(position);
-            Photos.loadInto(holder.ivPhoto, memory.getPhotoPath(),
+            Photos.loadInto(holder.ivPhoto, memory.photoPath,
                     holder.itemView.getResources().getDimensionPixelSize(R.dimen.memory_page));
-            holder.tvNote.setText(memory.getNote());
-            holder.tvDate.setText(Dates.format(holder.itemView.getContext(), memory.getDate()));
+            holder.tvNote.setText(memory.note);
+            holder.tvDate.setText(Dates.format(holder.itemView.getContext(), memory.date));
             holder.btnDelete.setOnClickListener(e -> onDelete.accept(memory));
         }
 

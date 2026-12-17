@@ -27,7 +27,7 @@ import com.jusiann.pawbook.view.auth.SplashActivity;
 import java.time.LocalDateTime;
 
 public class NotificationReceiver extends BroadcastReceiver {
-    public static final String CHANNEL_ID = "reminders";
+    private static final String CHANNEL_ID = "reminders";
 
     private static final String ACTION_EVENT = "com.jusiann.pawbook.REMIND_EVENT";
     private static final String ACTION_TASK = "com.jusiann.pawbook.REMIND_TASK";
@@ -89,27 +89,27 @@ public class NotificationReceiver extends BroadcastReceiver {
 
     private static void showEvent(Context context, LocalDatabase database, long id, String action, boolean due) {
         Event event = database.getEvent(id);
-        if (event == null || event.isDone())
+        if (event == null || event.done)
             return;
-        Pet pet = database.getPet(event.getPetId());
-        LocalDateTime time = Dates.toLocal(event.getDateTime());
+        Pet pet = database.getPet(event.petId);
+        LocalDateTime time = Dates.toLocal(event.dateTime);
         String text;
         if (ACTION_EVENT_SOON.equals(action))
-            text = context.getString(R.string.notify_event_soon, event.getTitle(),
+            text = context.getString(R.string.notify_event_soon, event.title,
                     Dates.formatTime(time.getHour(), time.getMinute()));
         else if (due)
-            text = context.getString(R.string.notify_event_due, Dates.formatDateTime(context, event.getDateTime()));
+            text = context.getString(R.string.notify_event_due, Dates.formatDateTime(context, event.dateTime));
         else
             text = Dates.formatCountdown(context, event);
-        show(context, (int) id, title(pet, event.getTitle()), text);
+        show(context, (int) id, title(pet, event.title), text);
     }
 
     private static void showTask(Context context, LocalDatabase database, long id, boolean soon) {
         Task task = database.getTask(id);
-        if (task == null || !task.isActive())
+        if (task == null || !task.active)
             return;
         new NotificationScheduler(context).syncTask(task);
-        if (task.isDoneToday())
+        if (task.doneToday)
             return;
         String title = task.getTitle(context);
         String text = soon
@@ -132,7 +132,7 @@ public class NotificationReceiver extends BroadcastReceiver {
     }
 
     private static String title(Pet pet, String title) {
-        return pet == null ? title : pet.getName() + " · " + title;
+        return pet == null ? title : pet.name + " · " + title;
     }
 
     // NOTIFICATION

@@ -6,6 +6,7 @@ import com.jusiann.pawbook.R;
 import com.jusiann.pawbook.data.LocalDatabase;
 import com.jusiann.pawbook.data.SupabaseClient;
 import com.jusiann.pawbook.data.SupabaseClient.Response;
+import com.jusiann.pawbook.model.User;
 import com.jusiann.pawbook.notification.NotificationScheduler;
 import com.jusiann.pawbook.util.ErrorMessages;
 import com.jusiann.pawbook.widget.PetWidgetProvider;
@@ -31,10 +32,13 @@ abstract class DataController extends BaseController {
         database = LocalDatabase.getInstance(context);
         reminders = new NotificationScheduler(context);
     }
-    // Tek iş parçacığı: yenileme (replace) ile kayıt iç içe geçmez
+
     @Override
     protected void runInBackground(Runnable task) {
         DATA.execute(task);
+    }
+    protected void runLocal(Runnable task) {
+        super.runInBackground(task);
     }
 
     protected Response send(String method, String path, String jsonBody, IntConsumer onError)
@@ -50,6 +54,17 @@ abstract class DataController extends BaseController {
             return null;
         }
         return response;
+    }
+
+    // Misafirin kayıtları Supabase'e gitmez, yalnızca SQLite'a yazılır
+    protected boolean isGuest() {
+        User user = authController.getCurrentUser();
+        return user != null && user.isGuest();
+    }
+
+    // Misafirde id'yi sunucu değil telefon verir
+    protected long newLocalId() {
+        return System.currentTimeMillis();
     }
 
     protected void refreshWidgets() {

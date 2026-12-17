@@ -11,7 +11,7 @@
         android:id="@+id/ivPhoto"
         android:layout_width="match_parent"
         android:layout_height="@dimen/memory_page"
-        android:background="@drawable/bg_photo"
+        android:background="@drawable/bg_input"
         android:contentDescription="@null"
         android:scaleType="centerCrop"
         app:shapeAppearanceOverlay="@style/ShapeAppearance.PawBook.Photo" />

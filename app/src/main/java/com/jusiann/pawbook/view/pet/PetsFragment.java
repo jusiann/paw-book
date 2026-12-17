@@ -1,6 +1,7 @@
 package com.jusiann.pawbook.view.pet;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
@@ -20,8 +21,8 @@ import com.jusiann.pawbook.controller.PetController;
 import com.jusiann.pawbook.data.AppSettings;
 import com.jusiann.pawbook.model.Event;
 import com.jusiann.pawbook.model.Pet;
-import com.jusiann.pawbook.util.Transitions;
-import com.jusiann.pawbook.view.common.TabFragment;
+import com.jusiann.pawbook.util.Animations;
+import com.jusiann.pawbook.view.TabFragment;
 
 import java.util.HashMap;
 import java.util.List;
@@ -68,8 +69,19 @@ public class PetsFragment extends TabFragment {
         eventController = new EventController(context);
         prefs = requireActivity().getPreferences(Context.MODE_PRIVATE);
 
-        bindViews(view);
-        setupListeners();
+        tvGreeting = view.findViewById(R.id.tvGreeting);
+        tvPetCount = view.findViewById(R.id.tvPetCount);
+        rvPets = view.findViewById(R.id.rvPets);
+        emptyState = view.findViewById(R.id.emptyState);
+        emptySpace = view.findViewById(R.id.emptySpace);
+        btnToggleView = view.findViewById(R.id.btnToggleView);
+        piRefresh = view.findViewById(R.id.piRefresh);
+        btnAddFirst = view.findViewById(R.id.btnAddFirst);
+        fabAdd = view.findViewById(R.id.fabAdd);
+
+        btnToggleView.setOnClickListener(e -> applyViewMode(!grid));
+        btnAddFirst.setOnClickListener(e -> openForm());
+        fabAdd.setOnClickListener(e -> openForm());
 
         Bundle args = getArguments();
         String name = args != null ? args.getString(ARG_NAME, "") : "";
@@ -82,25 +94,7 @@ public class PetsFragment extends TabFragment {
         rvPets.setAdapter(adapter);
         applyViewMode(prefs.getBoolean(PREF_GRID, true));
 
-        Transitions.revealOnce(this, null, tvGreeting, tvPetCount, rvPets);
-    }
-
-    private void bindViews(View view) {
-        tvGreeting = view.findViewById(R.id.tvGreeting);
-        tvPetCount = view.findViewById(R.id.tvPetCount);
-        rvPets = view.findViewById(R.id.rvPets);
-        emptyState = view.findViewById(R.id.emptyState);
-        emptySpace = view.findViewById(R.id.emptySpace);
-        btnToggleView = view.findViewById(R.id.btnToggleView);
-        piRefresh = view.findViewById(R.id.piRefresh);
-        btnAddFirst = view.findViewById(R.id.btnAddFirst);
-        fabAdd = view.findViewById(R.id.fabAdd);
-    }
-
-    private void setupListeners() {
-        btnToggleView.setOnClickListener(e -> applyViewMode(!grid));
-        btnAddFirst.setOnClickListener(e -> openForm());
-        fabAdd.setOnClickListener(e -> openForm());
+        Animations.revealOnce(this, null, tvGreeting, tvPetCount, rvPets);
     }
 
     @Override
@@ -110,6 +104,7 @@ public class PetsFragment extends TabFragment {
         loadData();
     }
 
+    // DATA
     private void hideRefresh() {
         if (isViewAlive())
             piRefresh.setVisibility(View.INVISIBLE);
@@ -145,8 +140,8 @@ public class PetsFragment extends TabFragment {
             return;
         Map<Long, Event> nextEvents = new HashMap<>();
         for (Event event : events)
-            if (!event.isDone())
-                nextEvents.putIfAbsent(event.getPetId(), event);
+            if (!event.done)
+                nextEvents.putIfAbsent(event.petId, event);
         adapter.setNextEvents(nextEvents);
     }
 
@@ -160,10 +155,10 @@ public class PetsFragment extends TabFragment {
 
     // NAVIGATION
     private void openDetail(Pet pet) {
-        startActivity(PetDetailActivity.newIntent(requireContext(), pet.getId()));
+        startActivity(new Intent(requireContext(), PetDetailActivity.class).putExtra("petId", pet.id));
     }
 
     private void openForm() {
-        startActivity(PetFormActivity.newIntent(requireContext()));
+        startActivity(new Intent(requireContext(), PetFormActivity.class));
     }
 }

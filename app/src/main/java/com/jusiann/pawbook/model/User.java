@@ -1,9 +1,9 @@
 package com.jusiann.pawbook.model;
 
 public class User {
-    private final String id;
-    private final String email;
-    private final String name;
+    public final String id;
+    public final String email;
+    public final String name;
 
     public User(String id, String email, String name) {
         this.id = id;
@@ -11,16 +11,11 @@ public class User {
         this.name = name;
     }
 
-    public String getId() {
-        return id;
-    }
+    public static final String GUEST_ID = "guest";
 
-    public String getEmail() {
-        return email;
-    }
-
-    public String getName() {
-        return name;
+    // Misafirin hesabı yok; verisi yalnızca bu telefondaki SQLite'ta durur
+    public boolean isGuest() {
+        return GUEST_ID.equals(id);
     }
 
     public String getDisplayName() {

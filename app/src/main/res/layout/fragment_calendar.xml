@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    tools:context=".view.main.MainActivity">
+    tools:context=".view.MainActivity">
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -107,7 +107,7 @@
             tools:spanCount="7" />
     </LinearLayout>
 
-    <com.jusiann.pawbook.view.common.SegmentedSwitch
+    <com.jusiann.pawbook.view.SegmentedSwitch
         android:id="@+id/eventFilter"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

@@ -2,15 +2,12 @@ package com.jusiann.pawbook.view.calendar;
 
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
-import android.content.Context;
-import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ProgressBar;
 import android.widget.Spinner;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.chip.Chip;
@@ -24,27 +21,16 @@ import com.jusiann.pawbook.model.Event;
 import com.jusiann.pawbook.model.EventType;
 import com.jusiann.pawbook.model.Pet;
 import com.jusiann.pawbook.model.RepeatType;
+import com.jusiann.pawbook.util.AppToast;
 import com.jusiann.pawbook.util.AppDialog;
 import com.jusiann.pawbook.util.Dates;
 import com.jusiann.pawbook.util.Forms;
-import com.jusiann.pawbook.util.Validators;
-import com.jusiann.pawbook.view.common.FormActivity;
+import com.jusiann.pawbook.view.FormActivity;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public class EventFormActivity extends FormActivity {
-    private static final String EXTRA_PET_ID = "petId";
-    private static final String EXTRA_EVENT_ID = "eventId";
-
-    public static Intent newIntent(Context context, long petId) {
-        return new Intent(context, EventFormActivity.class).putExtra(EXTRA_PET_ID, petId);
-    }
-
-    public static Intent editIntent(Context context, long eventId) {
-        return new Intent(context, EventFormActivity.class).putExtra(EXTRA_EVENT_ID, eventId);
-    }
-
     private static final String STATE_PET_ID = "petId";
     private static final String STATE_DATE = "date";
     private static final String STATE_HOUR = "hour";
@@ -87,13 +73,46 @@ public class EventFormActivity extends FormActivity {
 
         eventController = new EventController(this);
         petController = new PetController(this);
-        eventId = getIntent().getLongExtra(EXTRA_EVENT_ID, 0);
-        petId = getIntent().getLongExtra(EXTRA_PET_ID, 0);
+        eventId = getIntent().getLongExtra("eventId", 0);
+        petId = getIntent().getLongExtra("petId", 0);
 
-        bindViews();
-        setupListeners();
+        tilEventTitle = findViewById(R.id.tilEventTitle);
+        tilDate = findViewById(R.id.tilDate);
+        tilTime = findViewById(R.id.tilTime);
+        etEventTitle = findViewById(R.id.etEventTitle);
+        etDate = findViewById(R.id.etDate);
+        etTime = findViewById(R.id.etTime);
+        etNote = findViewById(R.id.etNote);
+        spType = findViewById(R.id.spType);
+        spRepeat = findViewById(R.id.spRepeat);
+        vaccineSection = findViewById(R.id.vaccineSection);
+        cgVaccines = findViewById(R.id.cgVaccines);
+        tvPetName = findViewById(R.id.tvPetName);
+        btnSave = findViewById(R.id.btnSave);
+        btnBack = findViewById(R.id.btnBack);
+        btnDelete = findViewById(R.id.btnDelete);
+        pbLoading = findViewById(R.id.pbLoading);
+
+        spType.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                showVaccines();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
+        btnBack.setOnClickListener(e -> finish());
+        btnSave.setOnClickListener(e -> save());
+        btnDelete.setOnClickListener(e -> confirmDelete());
+        etDate.setOnClickListener(e -> pickDate());
+        tilDate.setEndIconOnClickListener(e -> pickDate());
+        etTime.setOnClickListener(e -> pickTime());
+        tilTime.setEndIconOnClickListener(e -> pickTime());
 
         TextView tvTitle = findViewById(R.id.tvTitle);
+
         tvTitle.setText(eventId == 0 ? R.string.event_add : R.string.event_edit);
         btnDelete.setVisibility(eventId == 0 ? View.GONE : View.VISIBLE);
 
@@ -116,45 +135,6 @@ public class EventFormActivity extends FormActivity {
         }
     }
 
-    private void bindViews() {
-        tilEventTitle = findViewById(R.id.tilEventTitle);
-        tilDate = findViewById(R.id.tilDate);
-        tilTime = findViewById(R.id.tilTime);
-        etEventTitle = findViewById(R.id.etEventTitle);
-        etDate = findViewById(R.id.etDate);
-        etTime = findViewById(R.id.etTime);
-        etNote = findViewById(R.id.etNote);
-        spType = findViewById(R.id.spType);
-        spRepeat = findViewById(R.id.spRepeat);
-        vaccineSection = findViewById(R.id.vaccineSection);
-        cgVaccines = findViewById(R.id.cgVaccines);
-        tvPetName = findViewById(R.id.tvPetName);
-        btnSave = findViewById(R.id.btnSave);
-        btnBack = findViewById(R.id.btnBack);
-        btnDelete = findViewById(R.id.btnDelete);
-        pbLoading = findViewById(R.id.pbLoading);
-    }
-
-    private void setupListeners() {
-        spType.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                showVaccines();
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {
-            }
-        });
-        btnBack.setOnClickListener(e -> finish());
-        btnSave.setOnClickListener(e -> save());
-        btnDelete.setOnClickListener(e -> confirmDelete());
-        etDate.setOnClickListener(e -> pickDate());
-        tilDate.setEndIconOnClickListener(e -> pickDate());
-        etTime.setOnClickListener(e -> pickTime());
-        tilTime.setEndIconOnClickListener(e -> pickTime());
-    }
-
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
@@ -165,6 +145,13 @@ public class EventFormActivity extends FormActivity {
         outState.putInt(STATE_MINUTE, minute);
     }
 
+    @Override
+    protected void setLoading(boolean loading) {
+        super.setLoading(loading);
+        btnDelete.setEnabled(!loading);
+    }
+
+    // DATA
     private void fill(Event event) {
         if (!isScreenAlive())
             return;
@@ -172,15 +159,15 @@ public class EventFormActivity extends FormActivity {
             finish();
             return;
         }
-        petId = event.getPetId();
-        done = event.isDone();
-        spType.setSelection(event.getType().ordinal());
-        etEventTitle.setText(event.getTitle());
-        LocalDateTime time = Dates.toLocal(event.getDateTime());
+        petId = event.petId;
+        done = event.done;
+        spType.setSelection(event.type.ordinal());
+        etEventTitle.setText(event.title);
+        LocalDateTime time = Dates.toLocal(event.dateTime);
         setDate(time.toLocalDate().toString());
         setTime(time.getHour(), time.getMinute());
-        spRepeat.setSelection(event.getRepeatType().ordinal());
-        etNote.setText(event.getNote());
+        spRepeat.setSelection(event.repeatType.ordinal());
+        etNote.setText(event.note);
         petController.getPet(petId, this::showPet);
     }
 
@@ -192,19 +179,19 @@ public class EventFormActivity extends FormActivity {
             return;
         }
         pet = loaded;
-        tvPetName.setText(pet.getName());
+        tvPetName.setText(pet.name);
         showVaccines();
     }
 
     // COMMON VACCINES
     private void showVaccines() {
         boolean vaccine = spType.getSelectedItemPosition() == EventType.VACCINE.ordinal();
-        if (pet == null || !vaccine || pet.getSpecies().getVaccinesRes() == 0) {
+        if (pet == null || !vaccine || pet.species.vaccinesRes == 0) {
             vaccineSection.setVisibility(View.GONE);
             return;
         }
         cgVaccines.removeAllViews();
-        for (String name : getResources().getStringArray(pet.getSpecies().getVaccinesRes())) {
+        for (String name : getResources().getStringArray(pet.species.vaccinesRes)) {
             Chip chip = new Chip(this);
             chip.setText(name);
             chip.setOnClickListener(e -> etEventTitle.setText(name));
@@ -242,8 +229,8 @@ public class EventFormActivity extends FormActivity {
     private void save() {
         String title = Forms.text(etEventTitle);
 
-        boolean valid = Forms.showError(tilEventTitle, Validators.validateEventTitle(title))
-                & Forms.showError(tilDate, Validators.validateEventDate(date));
+        boolean valid = Forms.showError(tilEventTitle, title.isEmpty() ? R.string.err_event_title_empty : null)
+                & Forms.showError(tilDate, date == null ? R.string.err_event_date_empty : null);
         if (!valid)
             return;
 
@@ -253,12 +240,16 @@ public class EventFormActivity extends FormActivity {
 
         Forms.hideKeyboard(btnSave);
         setLoading(true);
-        eventController.saveEvent(event, () -> {
+        Runnable onSaved = () -> {
             if (!isScreenAlive())
                 return;
-            Toast.makeText(this, R.string.event_saved, Toast.LENGTH_SHORT).show();
+            AppToast.show(this, R.string.event_saved);
             finish();
-        }, this::showError);
+        };
+        if (eventId == 0)
+            eventController.saveEvent(event, onSaved, this::showError);
+        else
+            eventController.updateEvent(event, onSaved, this::showError);
     }
 
     // DELETE
@@ -272,14 +263,8 @@ public class EventFormActivity extends FormActivity {
         eventController.deleteEvent(eventId, () -> {
             if (!isScreenAlive())
                 return;
-            Toast.makeText(this, R.string.event_deleted, Toast.LENGTH_SHORT).show();
+            AppToast.show(this, R.drawable.ic_delete, R.string.event_deleted);
             finish();
         }, this::showError);
-    }
-
-    @Override
-    protected void setLoading(boolean loading) {
-        super.setLoading(loading);
-        btnDelete.setEnabled(!loading);
     }
 }

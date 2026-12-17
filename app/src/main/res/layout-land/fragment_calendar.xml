@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    tools:context=".view.main.MainActivity">
+    tools:context=".view.MainActivity">
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -47,7 +47,7 @@
         android:baselineAligned="false"
         android:orientation="horizontal">
 
-        <ScrollView
+        <androidx.core.widget.NestedScrollView
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
@@ -126,7 +126,7 @@
                         tools:spanCount="7" />
                 </LinearLayout>
             </LinearLayout>
-        </ScrollView>
+        </androidx.core.widget.NestedScrollView>
 
         <LinearLayout
             android:layout_width="0dp"
@@ -134,7 +134,7 @@
             android:layout_weight="1"
             android:orientation="vertical">
 
-            <com.jusiann.pawbook.view.common.SegmentedSwitch
+            <com.jusiann.pawbook.view.SegmentedSwitch
                 android:id="@+id/eventFilter"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

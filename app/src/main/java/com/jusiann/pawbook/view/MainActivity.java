@@ -1,6 +1,5 @@
-package com.jusiann.pawbook.view.main;
+package com.jusiann.pawbook.view;
 
-import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.MenuItem;
@@ -16,10 +15,9 @@ import com.jusiann.pawbook.R;
 import com.jusiann.pawbook.controller.AuthController;
 import com.jusiann.pawbook.model.User;
 import com.jusiann.pawbook.notification.NotificationScheduler;
-import com.jusiann.pawbook.util.Transitions;
+import com.jusiann.pawbook.util.Animations;
 import com.jusiann.pawbook.view.auth.LoginActivity;
 import com.jusiann.pawbook.view.calendar.CalendarFragment;
-import com.jusiann.pawbook.view.common.BaseActivity;
 import com.jusiann.pawbook.view.pet.PetsFragment;
 import com.jusiann.pawbook.view.settings.SettingsFragment;
 import com.jusiann.pawbook.view.today.TodayFragment;
@@ -30,10 +28,6 @@ public class MainActivity extends BaseActivity {
 
     private NavigationBarView nav;
     private User user;
-
-    public static Intent newIntent(Context context) {
-        return new Intent(context, MainActivity.class);
-    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -47,6 +41,7 @@ public class MainActivity extends BaseActivity {
         }
 
         nav = findViewById(R.id.bottomNav);
+
         nav.setItemActiveIndicatorEnabled(false);
         nav.setOnItemSelectedListener(item -> {
             showTab(item.getItemId());
@@ -62,6 +57,11 @@ public class MainActivity extends BaseActivity {
         } else {
             syncNav();
         }
+    }
+
+    @Override
+    protected View snackbarAnchor() {
+        return nav instanceof BottomNavigationView ? nav : null;
     }
 
     // TABS
@@ -93,7 +93,7 @@ public class MainActivity extends BaseActivity {
             return new VetsFragment();
         if (itemId == R.id.nav_settings)
             return new SettingsFragment();
-        return PetsFragment.newInstance(user.getDisplayName());
+        return PetsFragment.newInstance(user.isGuest() ? getString(R.string.guest_name) : user.getDisplayName());
     }
 
     private static String tagFor(int itemId) {
@@ -115,11 +115,6 @@ public class MainActivity extends BaseActivity {
     private void openLogin() {
         Intent intent = new Intent(this, LoginActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        Transitions.startWithFade(this, intent);
-    }
-
-    @Override
-    protected View snackbarAnchor() {
-        return nav instanceof BottomNavigationView ? nav : null;
+        Animations.startWithFade(this, intent);
     }
 }

@@ -8,6 +8,10 @@
     <string name="login_subtitle">Sign in to keep track of your pets\' care.</string>
     <string name="login_no_account">Don\'t have an account?</string>
     <string name="btn_login">Sign in</string>
+    <string name="login_or">or</string>
+    <string name="btn_guest">Continue as guest</string>
+    <string name="guest_name">Guest</string>
+    <string name="guest_account">Data stays on this phone only</string>
 
     <!-- REGISTER -->
     <string name="register_title">Create your account</string>
@@ -100,6 +104,7 @@
     <string name="btn_logout">Sign out</string>
     <string name="logout_title">Sign out?</string>
     <string name="logout_message">You\'ll need your email and password to sign in again.</string>
+    <string name="logout_message_guest">If you sign out as a guest, all pets, events and memories on this phone will be deleted.</string>
     <string name="logout_done">Signed out</string>
     <string name="dialog_cancel">Cancel</string>
 
@@ -270,7 +275,7 @@
     <string name="memory_note">Note</string>
     <string name="memory_saved">Memory saved</string>
     <string name="memory_more">+%1$d</string>
-    <string name="memory_pager_counter">%1$d / %2$d</string>
+    <string name="memory_viewer_counter">%1$d / %2$d</string>
     <string name="memory_deleted">Memory deleted</string>
     <string name="memory_save_failed">Could not save the memory, try again.</string>
     <string name="err_memory_photo">Pick a photo</string>
@@ -292,7 +297,7 @@
     <string name="vets_location_no_permission">No location permission</string>
     <string name="vets_find">Find my location</string>
     <string name="vets_stop">Stop</string>
-    <string name="vets_idle">Find your location or pick a province and district to see nearby vets.</string>
+    <string name="vets_idle">Find your location to see nearby vets.</string>
     <string name="vets_location_idle">No location chosen</string>
     <string name="vets_permission">Location permission is needed to find nearby vets. Only your current location is used and it is not stored.</string>
     <string name="vets_permission_button">Allow location</string>

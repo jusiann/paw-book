@@ -10,9 +10,9 @@ import android.widget.TextView;
 
 import com.jusiann.pawbook.R;
 import com.jusiann.pawbook.controller.AuthController;
-import com.jusiann.pawbook.util.Transitions;
-import com.jusiann.pawbook.view.common.BaseActivity;
-import com.jusiann.pawbook.view.main.MainActivity;
+import com.jusiann.pawbook.util.Animations;
+import com.jusiann.pawbook.view.BaseActivity;
+import com.jusiann.pawbook.view.MainActivity;
 
 public class SplashActivity extends BaseActivity {
     private static final long SPLASH_MIN_MS = 700;
@@ -32,8 +32,22 @@ public class SplashActivity extends BaseActivity {
         authController = new AuthController(this);
         ivLogo = findViewById(R.id.ivLogo);
         tvAppName = findViewById(R.id.tvAppName);
+
         startedAt = SystemClock.uptimeMillis();
         checkSession();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        if (navigated)
+            finish();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        handler.removeCallbacksAndMessages(null);
     }
 
     // SESSION CHECK
@@ -48,22 +62,9 @@ public class SplashActivity extends BaseActivity {
         if (!isScreenAlive())
             return;
         if (loggedIn)
-            Transitions.startWithFade(this, new Intent(this, MainActivity.class));
+            Animations.startWithFade(this, new Intent(this, MainActivity.class));
         else
-            Transitions.startWithLogo(this, new Intent(this, LoginActivity.class), ivLogo, tvAppName);
+            Animations.startWithLogo(this, new Intent(this, LoginActivity.class), ivLogo, tvAppName);
         navigated = true;
-    }
-
-    @Override
-    protected void onStop() {
-        super.onStop();
-        if (navigated)
-            finish();
-    }
-
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        handler.removeCallbacksAndMessages(null);
     }
 }

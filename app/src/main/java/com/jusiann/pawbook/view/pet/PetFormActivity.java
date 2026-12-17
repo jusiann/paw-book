@@ -1,8 +1,6 @@
 package com.jusiann.pawbook.view.pet;
 
 import android.app.DatePickerDialog;
-import android.content.Context;
-import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -11,7 +9,6 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.PickVisualMediaRequest;
@@ -24,29 +21,19 @@ import com.jusiann.pawbook.R;
 import com.jusiann.pawbook.controller.PetController;
 import com.jusiann.pawbook.model.Pet;
 import com.jusiann.pawbook.model.Species;
+import com.jusiann.pawbook.util.AppToast;
 import com.jusiann.pawbook.util.Dates;
 import com.jusiann.pawbook.util.Forms;
-import com.jusiann.pawbook.util.PetPhotos;
 import com.jusiann.pawbook.util.Photos;
-import com.jusiann.pawbook.util.Validators;
-import com.jusiann.pawbook.view.common.FormActivity;
-import com.jusiann.pawbook.view.common.PetAvatar;
+import com.jusiann.pawbook.view.FormActivity;
+import com.jusiann.pawbook.view.PetAvatar;
 
 import java.io.File;
 import java.io.IOException;
 import java.time.LocalDate;
+import java.util.function.Consumer;
 
 public class PetFormActivity extends FormActivity {
-    private static final String EXTRA_PET_ID = "petId";
-
-    public static Intent newIntent(Context context) {
-        return new Intent(context, PetFormActivity.class);
-    }
-
-    public static Intent editIntent(Context context, long petId) {
-        return newIntent(context).putExtra(EXTRA_PET_ID, petId);
-    }
-
     private static final String STATE_BIRTH_DATE = "birthDate";
     private static final String STATE_SPECIES = "species";
     private static final String STATE_PHOTO = "photo";
@@ -103,13 +90,38 @@ public class PetFormActivity extends FormActivity {
         setScreen(R.layout.activity_pet_form, true);
 
         petController = new PetController(this);
-        petId = getIntent().getLongExtra(EXTRA_PET_ID, 0);
-        petHasPhoto = petId != 0 && PetPhotos.exists(this, petId);
+        petId = getIntent().getLongExtra("petId", 0);
+        petHasPhoto = petId != 0 && Photos.hasPetPhoto(this, petId);
 
-        bindViews();
-        setupListeners();
+        tilName = findViewById(R.id.tilName);
+        tilBirthDate = findViewById(R.id.tilBirthDate);
+        tilWeight = findViewById(R.id.tilWeight);
+        etName = findViewById(R.id.etName);
+        etBreed = findViewById(R.id.etBreed);
+        etBirthDate = findViewById(R.id.etBirthDate);
+        etWeight = findViewById(R.id.etWeight);
+        etNote = findViewById(R.id.etNote);
+        speciesOptions = findViewById(R.id.speciesOptions);
+        btnSave = findViewById(R.id.btnSave);
+        btnBack = findViewById(R.id.btnBack);
+        pbLoading = findViewById(R.id.pbLoading);
+        ivPetPhoto = findViewById(R.id.ivPetPhoto);
+        btnPhotoCamera = findViewById(R.id.btnPhotoCamera);
+        btnPhotoGallery = findViewById(R.id.btnPhotoGallery);
+        btnPhotoRemove = findViewById(R.id.btnPhotoRemove);
+
+        btnBack.setOnClickListener(e -> finish());
+        btnSave.setOnClickListener(e -> save());
+        etBirthDate.setOnClickListener(e -> pickBirthDate());
+        tilBirthDate.setEndIconOnClickListener(e -> pickBirthDate());
+        btnPhotoCamera.setOnClickListener(e -> openCamera());
+        btnPhotoGallery.setOnClickListener(e -> galleryLauncher.launch(new PickVisualMediaRequest.Builder()
+                .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                .build()));
+        btnPhotoRemove.setOnClickListener(e -> clearPhoto());
 
         TextView tvTitle = findViewById(R.id.tvTitle);
+
         tvTitle.setText(petId == 0 ? R.string.pet_add : R.string.pet_edit);
 
         buildSpeciesOptions();
@@ -131,37 +143,6 @@ public class PetFormActivity extends FormActivity {
         renderPhoto();
     }
 
-    private void bindViews() {
-        tilName = findViewById(R.id.tilName);
-        tilBirthDate = findViewById(R.id.tilBirthDate);
-        tilWeight = findViewById(R.id.tilWeight);
-        etName = findViewById(R.id.etName);
-        etBreed = findViewById(R.id.etBreed);
-        etBirthDate = findViewById(R.id.etBirthDate);
-        etWeight = findViewById(R.id.etWeight);
-        etNote = findViewById(R.id.etNote);
-        speciesOptions = findViewById(R.id.speciesOptions);
-        btnSave = findViewById(R.id.btnSave);
-        btnBack = findViewById(R.id.btnBack);
-        pbLoading = findViewById(R.id.pbLoading);
-        ivPetPhoto = findViewById(R.id.ivPetPhoto);
-        btnPhotoCamera = findViewById(R.id.btnPhotoCamera);
-        btnPhotoGallery = findViewById(R.id.btnPhotoGallery);
-        btnPhotoRemove = findViewById(R.id.btnPhotoRemove);
-    }
-
-    private void setupListeners() {
-        btnBack.setOnClickListener(e -> finish());
-        btnSave.setOnClickListener(e -> save());
-        etBirthDate.setOnClickListener(e -> pickBirthDate());
-        tilBirthDate.setEndIconOnClickListener(e -> pickBirthDate());
-        btnPhotoCamera.setOnClickListener(e -> openCamera());
-        btnPhotoGallery.setOnClickListener(e -> galleryLauncher.launch(new PickVisualMediaRequest.Builder()
-                .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
-                .build()));
-        btnPhotoRemove.setOnClickListener(e -> clearPhoto());
-    }
-
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
@@ -179,6 +160,7 @@ public class PetFormActivity extends FormActivity {
             newPhoto.delete();
     }
 
+    // DATA
     private void fill(Pet pet) {
         if (!isScreenAlive())
             return;
@@ -186,12 +168,12 @@ public class PetFormActivity extends FormActivity {
             finish();
             return;
         }
-        etName.setText(pet.getName());
-        selectSpecies(pet.getSpecies());
-        etBreed.setText(pet.getBreed());
-        setBirthDate(pet.getBirthDate());
-        etWeight.setText(Forms.formatDecimal(pet.getWeight()));
-        etNote.setText(pet.getNote());
+        etName.setText(pet.name);
+        selectSpecies(pet.species);
+        etBreed.setText(pet.breed);
+        setBirthDate(pet.birthDate);
+        etWeight.setText(Forms.formatDecimal(pet.weight));
+        etNote.setText(pet.note);
     }
 
     // SPECIES CARDS
@@ -202,7 +184,7 @@ public class PetFormActivity extends FormActivity {
             View card = inflater.inflate(R.layout.item_species_option, speciesOptions, false);
             ImageView ivIcon = card.findViewById(R.id.ivSpeciesIcon);
             TextView tvName = card.findViewById(R.id.tvSpeciesName);
-            ivIcon.setImageResource(option.getIconRes());
+            ivIcon.setImageResource(option.iconRes);
             tvName.setText(option.getLabelRes());
             if (option.ordinal() > 0)
                 ((LinearLayout.LayoutParams) card.getLayoutParams()).setMarginStart(gap);
@@ -221,14 +203,14 @@ public class PetFormActivity extends FormActivity {
 
     // PHOTO
     private void openCamera() {
-        pendingCameraFile = PetPhotos.newTempFile(this);
+        pendingCameraFile = Photos.newPetTempFile(this);
         cameraLauncher.launch(Photos.uriFor(this, pendingCameraFile));
     }
 
     private void importGalleryPhoto(Uri uri) {
         new Thread(() -> {
             try {
-                File copy = PetPhotos.importFrom(this, uri);
+                File copy = Photos.importPetPhoto(this, uri);
                 runOnUiThread(() -> setNewPhoto(copy));
             } catch (IOException e) {
                 runOnUiThread(() -> showError(R.string.err_unknown));
@@ -263,7 +245,7 @@ public class PetFormActivity extends FormActivity {
         if (newPhoto != null)
             PetAvatar.showPhoto(ivPetPhoto, newPhoto);
         else if (petHasPhoto && !removePhoto)
-            PetAvatar.showPhoto(ivPetPhoto, PetPhotos.file(this, petId));
+            PetAvatar.showPhoto(ivPetPhoto, Photos.petFile(this, petId));
         else
             PetAvatar.showSpecies(ivPetPhoto, species);
         btnPhotoRemove.setVisibility(hasPhoto() ? View.VISIBLE : View.GONE);
@@ -289,9 +271,19 @@ public class PetFormActivity extends FormActivity {
         String name = Forms.text(etName);
         String weight = Forms.text(etWeight);
 
-        boolean valid = Forms.showError(tilName, Validators.validatePetName(name))
-                & Forms.showError(tilBirthDate, Validators.validateBirthDate(birthDate))
-                & Forms.showError(tilWeight, Validators.validateWeight(weight));
+        Integer birthDateError = null;
+        if (birthDate == null)
+            birthDateError = R.string.err_birth_date_empty;
+        else if (Dates.isFuture(birthDate))
+            birthDateError = R.string.err_birth_date_future;
+        Integer weightError = null;
+        if (weight.isEmpty())
+            weightError = R.string.err_weight_empty;
+        else if (Forms.parseDecimal(weight) <= 0)
+            weightError = R.string.err_weight_invalid;
+        boolean valid = Forms.showError(tilName, name.isEmpty() ? R.string.err_pet_name_empty : null)
+                & Forms.showError(tilBirthDate, birthDateError)
+                & Forms.showError(tilWeight, weightError);
         if (!valid)
             return;
 
@@ -300,12 +292,16 @@ public class PetFormActivity extends FormActivity {
 
         Forms.hideKeyboard(btnSave);
         setLoading(true);
-        petController.savePet(pet, newPhoto, removePhoto && newPhoto == null, savedPet -> {
+        Consumer<Pet> onSaved = savedPet -> {
             saved = true;
             if (!isScreenAlive())
                 return;
-            Toast.makeText(this, R.string.pet_saved, Toast.LENGTH_SHORT).show();
+            AppToast.show(this, R.string.pet_saved);
             finish();
-        }, this::showError);
+        };
+        if (petId == 0)
+            petController.savePet(pet, newPhoto, onSaved, this::showError);
+        else
+            petController.updatePet(pet, newPhoto, removePhoto && newPhoto == null, onSaved, this::showError);
     }
 }

@@ -1,49 +1,44 @@
 package com.jusiann.pawbook.view.pet;
 
-import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
 import com.jusiann.pawbook.R;
 import com.jusiann.pawbook.controller.EventController;
-import com.jusiann.pawbook.controller.MemoryController;
 import com.jusiann.pawbook.controller.PetController;
 import com.jusiann.pawbook.data.AppSettings;
 import com.jusiann.pawbook.model.Event;
 import com.jusiann.pawbook.model.Memory;
 import com.jusiann.pawbook.model.Pet;
 import com.jusiann.pawbook.util.AppDialog;
+import com.jusiann.pawbook.util.AppToast;
 import com.jusiann.pawbook.util.Dates;
 import com.jusiann.pawbook.util.Forms;
-import com.jusiann.pawbook.util.ShareText;
+import com.jusiann.pawbook.util.Photos;
 import com.jusiann.pawbook.view.calendar.EventAdapter;
 import com.jusiann.pawbook.view.calendar.EventFormActivity;
-import com.jusiann.pawbook.view.common.BaseActivity;
-import com.jusiann.pawbook.view.common.PetAvatar;
-import com.jusiann.pawbook.view.common.SegmentedSwitch;
-import com.jusiann.pawbook.view.memory.MemoriesActivity;
-import com.jusiann.pawbook.view.memory.MemoryAdapter;
-import com.jusiann.pawbook.view.memory.MemoryFormActivity;
+import com.jusiann.pawbook.view.BaseActivity;
+import com.jusiann.pawbook.view.PetAvatar;
+import com.jusiann.pawbook.view.SegmentedSwitch;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 public class PetDetailActivity extends BaseActivity {
-    private static final String EXTRA_PET_ID = "petId";
     private static final int MEMORY_STRIP_SIZE = 3;
+    private static final int MAX_SHARED_DONE_EVENTS = 5;
     private static final String STATE_EVENT_FILTER = "eventFilter";
-
-    public static Intent newIntent(Context context, long petId) {
-        return new Intent(context, PetDetailActivity.class).putExtra(EXTRA_PET_ID, petId);
-    }
 
     private ImageView ivSpecies;
     private TextView tvName;
@@ -70,7 +65,6 @@ public class PetDetailActivity extends BaseActivity {
     private PetController petController;
     private EventController eventController;
     private EventAdapter eventAdapter;
-    private MemoryController memoryController;
     private MemoryAdapter memoryAdapter;
     private long petId;
     private Pet pet;
@@ -83,30 +77,8 @@ public class PetDetailActivity extends BaseActivity {
 
         petController = new PetController(this);
         eventController = new EventController(this);
-        memoryController = new MemoryController(this);
-        petId = getIntent().getLongExtra(EXTRA_PET_ID, 0);
+        petId = getIntent().getLongExtra("petId", 0);
 
-        bindViews();
-        setupListeners();
-
-        eventAdapter = new EventAdapter(this::openEventForm, this::completeEvent);
-        eventFilter.setOnChanged(index -> renderEvents());
-        if (savedInstanceState != null)
-            eventFilter.setSelectedIndex(savedInstanceState.getInt(STATE_EVENT_FILTER));
-        rvEvents.setLayoutManager(new LinearLayoutManager(this));
-        rvEvents.setAdapter(eventAdapter);
-
-        memoryAdapter = new MemoryAdapter(memory -> openMemories());
-        rvMemories.setAdapter(memoryAdapter);
-    }
-
-    @Override
-    protected void onSaveInstanceState(Bundle outState) {
-        super.onSaveInstanceState(outState);
-        outState.putInt(STATE_EVENT_FILTER, eventFilter.getSelectedIndex());
-    }
-
-    private void bindViews() {
         ivSpecies = findViewById(R.id.ivSpecies);
         tvName = findViewById(R.id.tvName);
         tvSpecies = findViewById(R.id.tvSpecies);
@@ -128,16 +100,24 @@ public class PetDetailActivity extends BaseActivity {
         btnBack = findViewById(R.id.btnBack);
         btnEdit = findViewById(R.id.btnEdit);
         btnDelete = findViewById(R.id.btnDelete);
-    }
 
-    private void setupListeners() {
         btnBack.setOnClickListener(e -> finish());
         btnAddEvent.setOnClickListener(e -> openEventForm(null));
         btnAllMemories.setOnClickListener(e -> openMemories());
-        btnAddMemory.setOnClickListener(e -> startActivity(MemoryFormActivity.newIntent(this, petId)));
+        btnAddMemory.setOnClickListener(e -> startActivity(new Intent(this, MemoryFormActivity.class).putExtra("petId", petId)));
         btnShare.setOnClickListener(e -> share());
         btnEdit.setOnClickListener(e -> openForm());
         btnDelete.setOnClickListener(e -> confirmDelete());
+
+        eventAdapter = new EventAdapter(this::openEventForm, this::completeEvent);
+        eventFilter.setOnChanged(index -> renderEvents());
+        if (savedInstanceState != null)
+            eventFilter.setSelectedIndex(savedInstanceState.getInt(STATE_EVENT_FILTER));
+        rvEvents.setLayoutManager(new LinearLayoutManager(this));
+        rvEvents.setAdapter(eventAdapter);
+
+        memoryAdapter = new MemoryAdapter(memory -> openMemories());
+        rvMemories.setAdapter(memoryAdapter);
     }
 
     @Override
@@ -146,9 +126,16 @@ public class PetDetailActivity extends BaseActivity {
         eventAdapter.setWarnDays(new AppSettings(this).getWarnDays());
         petController.getPet(petId, this::showPet);
         loadEvents();
-        memoryController.loadMemories(petId, this::showMemories);
+        petController.loadMemories(petId, this::showMemories);
     }
 
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(STATE_EVENT_FILTER, eventFilter.getSelectedIndex());
+    }
+
+    // DATA
     private void loadEvents() {
         eventController.loadEvents(this::showEvents, messageRes -> showLoadError(messageRes, this::loadEvents));
     }
@@ -162,14 +149,14 @@ public class PetDetailActivity extends BaseActivity {
         }
         this.pet = pet;
         PetAvatar.bind(ivSpecies, pet);
-        tvName.setText(pet.getName());
-        tvSpecies.setText(pet.getSpecies().getLabelRes());
-        tvBreed.setText(pet.getBreed().isEmpty() ? getString(R.string.pet_no_breed) : pet.getBreed());
-        tvBirthDate.setText(Dates.format(this, pet.getBirthDate()));
-        tvAge.setText(Dates.formatAge(this, pet.getBirthDate()));
-        tvWeight.setText(getString(R.string.pet_weight_value, Forms.formatDecimal(pet.getWeight())));
-        tvNote.setText(pet.getNote());
-        noteCard.setVisibility(pet.getNote().isEmpty() ? View.GONE : View.VISIBLE);
+        tvName.setText(pet.name);
+        tvSpecies.setText(pet.species.getLabelRes());
+        tvBreed.setText(pet.breed.isEmpty() ? getString(R.string.pet_no_breed) : pet.breed);
+        tvBirthDate.setText(Dates.format(this, pet.birthDate));
+        tvAge.setText(Dates.formatAge(this, pet.birthDate));
+        tvWeight.setText(getString(R.string.pet_weight_value, Forms.formatDecimal(pet.weight)));
+        tvNote.setText(pet.note);
+        noteCard.setVisibility(pet.note.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
     // MEMORIES
@@ -182,13 +169,42 @@ public class PetDetailActivity extends BaseActivity {
     }
 
     private void openMemories() {
-        startActivity(MemoriesActivity.newIntent(this, petId));
+        startActivity(new Intent(this, MemoriesActivity.class).putExtra("petId", petId));
     }
 
     // SHARE
     private void share() {
-        if (pet != null)
-            startActivity(ShareText.chooser(this, ShareText.petSummary(this, pet, petEvents)));
+        if (pet == null)
+            return;
+        StringBuilder text = new StringBuilder();
+        text.append(getString(R.string.share_heading, pet.name)).append('\n');
+        text.append(getString(R.string.pet_summary, pet.species.getLabel(this),
+                Dates.formatAge(this, pet.birthDate)));
+        if (!pet.breed.isEmpty())
+            text.append(" · ").append(pet.breed);
+        text.append(" · ").append(getString(R.string.pet_weight_value, Forms.formatDecimal(pet.weight)));
+        StringBuilder upcoming = new StringBuilder();
+        StringBuilder done = new StringBuilder();
+        int doneCount = 0;
+        for (Event event : petEvents) {
+            String line = "- " + event.title + " (" + event.type.getLabel(this) + "), "
+                    + Dates.formatDateTime(this, event.dateTime) + '\n';
+            if (!event.done)
+                upcoming.append(line);
+            else if (doneCount++ < MAX_SHARED_DONE_EVENTS)
+                done.append(line);
+        }
+        if (upcoming.length() > 0)
+            text.append("\n\n").append(getString(R.string.share_upcoming)).append('\n').append(upcoming);
+        if (done.length() > 0)
+            text.append("\n").append(getString(R.string.share_done)).append('\n').append(done);
+        if (!pet.note.isEmpty())
+            text.append("\n").append(getString(R.string.hint_note)).append(": ").append(pet.note).append('\n');
+        text.append("\n").append(getString(R.string.share_footer));
+        Intent send = new Intent(Intent.ACTION_SEND)
+                .setType("text/plain")
+                .putExtra(Intent.EXTRA_TEXT, text.toString());
+        startActivity(Intent.createChooser(send, getString(R.string.share_summary)));
     }
 
     // EVENTS
@@ -197,7 +213,7 @@ public class PetDetailActivity extends BaseActivity {
             return;
         List<Event> events = new ArrayList<>();
         for (Event event : allEvents)
-            if (event.getPetId() == petId)
+            if (event.petId == petId)
                 events.add(event);
         events.sort(Event.PENDING_FIRST);
         petEvents = events;
@@ -223,21 +239,21 @@ public class PetDetailActivity extends BaseActivity {
 
     private void openEventForm(Event event) {
         startActivity(event == null
-                ? EventFormActivity.newIntent(this, petId)
-                : EventFormActivity.editIntent(this, event.getId()));
+                ? new Intent(this, EventFormActivity.class).putExtra("petId", petId)
+                : new Intent(this, EventFormActivity.class).putExtra("eventId", event.id));
     }
 
     private void completeEvent(Event event) {
         eventController.completeEvent(event, messageRes -> {
             if (!isScreenAlive())
                 return;
-            Toast.makeText(this, messageRes, Toast.LENGTH_SHORT).show();
+            AppToast.show(this, messageRes);
             eventController.loadEvents(this::showEvents, this::showError);
         }, this::showError);
     }
 
     private void openForm() {
-        startActivity(PetFormActivity.editIntent(this, petId));
+        startActivity(new Intent(this, PetFormActivity.class).putExtra("petId", petId));
     }
 
     // DELETE
@@ -251,7 +267,7 @@ public class PetDetailActivity extends BaseActivity {
         petController.deletePet(petId, () -> {
             if (!isScreenAlive())
                 return;
-            Toast.makeText(this, R.string.pet_deleted, Toast.LENGTH_SHORT).show();
+            AppToast.show(this, R.drawable.ic_delete, R.string.pet_deleted);
             finish();
         }, messageRes -> {
             if (!isScreenAlive())
@@ -259,5 +275,49 @@ public class PetDetailActivity extends BaseActivity {
             btnDelete.setEnabled(true);
             showError(messageRes);
         });
+    }
+
+    static class MemoryAdapter extends RecyclerView.Adapter<MemoryAdapter.MemoryViewHolder> {
+        private final List<Memory> memories = new ArrayList<>();
+        private final Consumer<Memory> onClick;
+
+        public MemoryAdapter(Consumer<Memory> onClick) {
+            this.onClick = onClick;
+        }
+
+        public void setMemories(List<Memory> newMemories) {
+            memories.clear();
+            memories.addAll(newMemories);
+            notifyDataSetChanged();
+        }
+
+        @NonNull
+        @Override
+        public MemoryViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            return new MemoryViewHolder(LayoutInflater.from(parent.getContext())
+                    .inflate(R.layout.item_memory_thumb, parent, false));
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull MemoryViewHolder holder, int position) {
+            Memory memory = memories.get(position);
+            Photos.loadInto(holder.ivPhoto, memory.photoPath,
+                    holder.itemView.getResources().getDimensionPixelSize(R.dimen.memory_thumb));
+            holder.itemView.setOnClickListener(e -> onClick.accept(memory));
+        }
+
+        @Override
+        public int getItemCount() {
+            return memories.size();
+        }
+
+        static class MemoryViewHolder extends RecyclerView.ViewHolder {
+            final ImageView ivPhoto;
+
+            MemoryViewHolder(View itemView) {
+                super(itemView);
+                ivPhoto = itemView.findViewById(R.id.ivPhoto);
+            }
+        }
     }
 }

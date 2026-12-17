@@ -19,7 +19,7 @@ import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
 public class VetController extends BaseController {
-    public static final int RADIUS_METERS = 5000;
+    private static final int RADIUS_METERS = 5000;
     private static final String TAG = "VetController";
     private static final long CACHE_MS = 5 * 60 * 1000;
     private static final float CACHE_DISTANCE_METERS = 200;

@@ -9,6 +9,10 @@
     <string name="login_subtitle">Hayvanlarının bakımını takip etmek için giriş yap.</string>
     <string name="login_no_account">Hesabın yok mu?</string>
     <string name="btn_login">Giriş yap</string>
+    <string name="login_or">veya</string>
+    <string name="btn_guest">Misafir olarak devam et</string>
+    <string name="guest_name">Misafir</string>
+    <string name="guest_account">Veriler yalnızca bu telefonda</string>
 
     <!-- REGISTER -->
     <string name="register_title">Hesabını oluştur</string>
@@ -101,6 +105,7 @@
     <string name="btn_logout">Çıkış yap</string>
     <string name="logout_title">Çıkış yapılsın mı?</string>
     <string name="logout_message">Tekrar girmek için e-posta ve şifren gerekecek.</string>
+    <string name="logout_message_guest">Misafir olarak çıkarsan bu telefondaki tüm hayvan, olay ve anıların silinir.</string>
     <string name="logout_done">Çıkış yapıldı</string>
     <string name="dialog_cancel">Vazgeç</string>
 
@@ -271,7 +276,7 @@
     <string name="memory_saved">Anı kaydedildi</string>
     <string name="memory_deleted">Anı silindi</string>
     <string name="memory_more">+%1$d</string>
-    <string name="memory_pager_counter">%1$d / %2$d</string>
+    <string name="memory_viewer_counter">%1$d / %2$d</string>
     <string name="memory_save_failed">Anı kaydedilemedi, tekrar dene.</string>
     <string name="err_memory_photo">Bir fotoğraf seç</string>
     <string name="err_memory_note_empty">Anıya kısa bir not yaz</string>
@@ -292,7 +297,7 @@
     <string name="vets_location_no_permission">Konum izni yok</string>
     <string name="vets_find">Konumumu bul</string>
     <string name="vets_stop">Durdur</string>
-    <string name="vets_idle">Yakındaki veterinerleri görmek için konumunu bul ya da il ve ilçe seç.</string>
+    <string name="vets_idle">Yakındaki veterinerleri görmek için konumunu bul.</string>
     <string name="vets_location_idle">Konum seçilmedi</string>
     <string name="vets_permission">Yakındaki veterinerleri görmek için konum izni gerekiyor. Yalnızca şu anki konumun kullanılır, kaydedilmez.</string>
     <string name="vets_permission_button">Konum izni ver</string>

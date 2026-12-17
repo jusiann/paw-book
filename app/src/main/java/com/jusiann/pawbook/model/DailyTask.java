@@ -9,11 +9,11 @@ public enum DailyTask {
     GROOM(R.string.task_groom, R.drawable.ic_task_groom, 19, 0, false),
     PLAY(R.string.task_play, R.drawable.ic_task_play, 20, 0, false);
 
-    private final int titleRes;
-    private final int iconRes;
-    private final int hour;
-    private final int minute;
-    private final boolean activeByDefault;
+    public final int titleRes;
+    public final int iconRes;
+    public final int hour;
+    public final int minute;
+    public final boolean activeByDefault;
 
     DailyTask(int titleRes, int iconRes, int hour, int minute, boolean activeByDefault) {
         this.titleRes = titleRes;
@@ -21,26 +21,6 @@ public enum DailyTask {
         this.hour = hour;
         this.minute = minute;
         this.activeByDefault = activeByDefault;
-    }
-
-    public int getTitleRes() {
-        return titleRes;
-    }
-
-    public int getIconRes() {
-        return iconRes;
-    }
-
-    public int getHour() {
-        return hour;
-    }
-
-    public int getMinute() {
-        return minute;
-    }
-
-    public boolean isActiveByDefault() {
-        return activeByDefault;
     }
 
     public long getId() {

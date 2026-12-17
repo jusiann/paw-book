@@ -40,9 +40,9 @@ enum DailyNotification {
             Pet chosen = null;
             long chosenDays = -1;
             for (Pet pet : database.getPets()) {
-                List<Memory> memories = database.getMemories(pet.getId());
+                List<Memory> memories = database.getMemories(pet.id);
                 long days = memories.isEmpty() ? Long.MAX_VALUE
-                        : ChronoUnit.DAYS.between(LocalDate.parse(memories.get(0).getDate()), today);
+                        : ChronoUnit.DAYS.between(LocalDate.parse(memories.get(0).date), today);
                 if (days >= MEMORY_AFTER_DAYS && days > chosenDays) {
                     chosen = pet;
                     chosenDays = days;
@@ -56,7 +56,7 @@ enum DailyNotification {
                     ? context.getString(R.string.daily_memory_first)
                     : context.getResources().getQuantityString(R.plurals.daily_memory_text,
                     (int) chosenDays, (int) chosenDays);
-            return new Message(context.getString(R.string.daily_memory_title, chosen.getName()), text);
+            return new Message(context.getString(R.string.daily_memory_title, chosen.name), text);
         }
     },
 
@@ -68,7 +68,7 @@ enum DailyNotification {
                 return null;
             List<Task> left = new ArrayList<>();
             for (Task task : tasks)
-                if (!task.isDoneToday())
+                if (!task.doneToday)
                     left.add(task);
             if (left.isEmpty())
 
@@ -98,7 +98,7 @@ enum DailyNotification {
     private static List<Task> activeTasks(LocalDatabase database) {
         List<Task> active = new ArrayList<>();
         for (Task task : database.getTasks(LocalDate.now().toString()))
-            if (task.isActive())
+            if (task.active)
                 active.add(task);
         return active;
     }

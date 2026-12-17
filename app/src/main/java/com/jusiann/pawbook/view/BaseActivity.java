@@ -1,4 +1,4 @@
-package com.jusiann.pawbook.view.common;
+package com.jusiann.pawbook.view;
 
 import android.Manifest;
 import android.graphics.Rect;
@@ -42,7 +42,6 @@ public abstract class BaseActivity extends AppCompatActivity {
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets bars = insets.getInsets(types);
             if (v instanceof ScrollView) {
-                // Padding, ScrollView'in odaktaki alanı kaydırma hesabını bozar; boşluk margin olarak verilir
                 ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
                 params.setMargins(bars.left, bars.top, bars.right, bars.bottom);
                 v.setLayoutParams(params);

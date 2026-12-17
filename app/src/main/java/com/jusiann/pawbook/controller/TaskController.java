@@ -38,8 +38,8 @@ public class TaskController extends BaseController {
     // TIME
     public void setTime(Task task, int hour, int minute, Runnable onChanged) {
         runInBackground(() -> {
-            database.setTaskTime(task.getId(), hour, minute);
-            reminders.syncTask(database.getTask(task.getId()));
+            database.setTaskTime(task.id, hour, minute);
+            reminders.syncTask(database.getTask(task.id));
             runOnMain(onChanged);
         });
     }
@@ -47,8 +47,8 @@ public class TaskController extends BaseController {
     // ACTIVATION
     public void setActive(Task task, boolean active, Runnable onChanged) {
         runInBackground(() -> {
-            database.setTaskActive(task.getId(), active);
-            reminders.syncTask(database.getTask(task.getId()));
+            database.setTaskActive(task.id, active);
+            reminders.syncTask(database.getTask(task.id));
             runOnMain(onChanged);
         });
     }
@@ -56,7 +56,7 @@ public class TaskController extends BaseController {
     // DONE
     public void setDoneToday(Task task, boolean done, Runnable onChanged) {
         runInBackground(() -> {
-            database.setTaskDone(task.getId(), today(), done);
+            database.setTaskDone(task.id, today(), done);
             runOnMain(onChanged);
         });
     }

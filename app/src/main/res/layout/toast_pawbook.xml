@@ -2,28 +2,29 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="wrap_content"
+    android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_toast"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingHorizontal="@dimen/space_l"
-    android:paddingVertical="@dimen/space_m">
+    android:paddingHorizontal="24dp"
+    android:paddingVertical="14dp">
 
     <ImageView
         android:id="@+id/ivToastIcon"
-        android:layout_width="24dp"
-        android:layout_height="24dp"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
         android:contentDescription="@null"
-        app:tint="@color/on_ink"
+        app:tint="?attr/colorOnSurfaceInverse"
         tools:src="@drawable/ic_streak" />
 
     <TextView
         android:id="@+id/tvToastText"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/space_m"
-        android:textAppearance="@style/TextAppearance.PawBook.Title"
-        android:textColor="@color/on_ink"
+        android:layout_weight="1"
+        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+        android:textColor="?attr/colorOnSurfaceInverse"
         tools:text="@string/toast_all_done" />
 </LinearLayout>

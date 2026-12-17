@@ -17,7 +17,7 @@ import com.jusiann.pawbook.R;
 import com.jusiann.pawbook.model.Event;
 import com.jusiann.pawbook.model.Pet;
 import com.jusiann.pawbook.util.Dates;
-import com.jusiann.pawbook.view.common.PetAvatar;
+import com.jusiann.pawbook.view.PetAvatar;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -76,21 +76,21 @@ public class PetAdapter extends RecyclerView.Adapter<PetAdapter.PetViewHolder> {
         Context context = holder.itemView.getContext();
 
         PetAvatar.bind(holder.ivSpecies, pet);
-        holder.tvPetName.setText(pet.getName());
+        holder.tvPetName.setText(pet.name);
         holder.tvPetInfo.setText(context.getString(R.string.pet_summary,
-                pet.getSpecies().getLabel(context),
-                Dates.formatAge(context, pet.getBirthDate())));
+                pet.species.getLabel(context),
+                Dates.formatAge(context, pet.birthDate)));
         holder.itemView.setOnClickListener(e -> onPetClick.accept(pet));
 
         // COUNTDOWN
-        Event next = nextEvents.get(pet.getId());
+        Event next = nextEvents.get(pet.id);
         holder.tvNextEvent.setVisibility(next == null ? View.GONE : View.VISIBLE);
         holder.pbNextEvent.setVisibility(next == null ? View.GONE : View.VISIBLE);
         if (next != null) {
             holder.tvNextEvent.setText(context.getString(R.string.event_summary,
-                    next.getTitle(), Dates.formatCountdown(context, next)));
+                    next.title, Dates.formatCountdown(context, next)));
             holder.pbNextEvent.setProgressTintList(
-                    ColorStateList.valueOf(ContextCompat.getColor(context, next.getState(warnDays).getColorRes())));
+                    ColorStateList.valueOf(ContextCompat.getColor(context, next.getState(warnDays).colorRes)));
             holder.pbNextEvent.setProgress(next.getProgress());
         }
     }

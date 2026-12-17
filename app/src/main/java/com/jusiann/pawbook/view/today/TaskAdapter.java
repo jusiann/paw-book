@@ -15,7 +15,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.jusiann.pawbook.R;
 import com.jusiann.pawbook.model.Task;
-import com.jusiann.pawbook.util.Transitions;
+import com.jusiann.pawbook.util.Animations;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -46,7 +46,7 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
                 Task old = tasks.get(i);
                 Task task = newTasks.get(i);
                 tasks.set(i, task);
-                if (task.isDoneToday() != old.isDoneToday() || task.isActive() != old.isActive())
+                if (task.doneToday != old.doneToday || task.active != old.active)
                     notifyItemChanged(i, PAYLOAD_STATE);
             }
             return;
@@ -60,7 +60,7 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
         if (newTasks.size() != tasks.size())
             return false;
         for (int i = 0; i < newTasks.size(); i++)
-            if (newTasks.get(i).getId() != tasks.get(i).getId())
+            if (newTasks.get(i).id != tasks.get(i).id)
                 return false;
         return true;
     }
@@ -77,19 +77,19 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
         Task task = tasks.get(position);
         Context context = holder.itemView.getContext();
 
-        holder.ivTaskIcon.setImageResource(task.getKind().getIconRes());
+        holder.ivTaskIcon.setImageResource(task.kind.iconRes);
         holder.tvTaskTitle.setText(task.getTitle(context));
         holder.tvTaskInfo.setText(context.getString(R.string.task_info, task.getTimeText()));
         showState(holder, task, false);
 
         holder.cbDone.setOnCheckedChangeListener(null);
-        holder.cbDone.setChecked(task.isDoneToday());
+        holder.cbDone.setChecked(task.doneToday);
         holder.cbDone.setOnCheckedChangeListener((button, checked) -> {
-            Transitions.pop(button);
+            Animations.pop(button);
             onDoneChange.accept(task, checked);
         });
         holder.swActive.setOnCheckedChangeListener(null);
-        holder.swActive.setChecked(task.isActive());
+        holder.swActive.setChecked(task.active);
         holder.swActive.setOnCheckedChangeListener((button, checked) -> onActiveChange.accept(task, checked));
         holder.itemView.setOnClickListener(e -> onTaskClick.accept(task));
     }
@@ -100,13 +100,13 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
             Task task = tasks.get(position);
             showState(holder, task, true);
             holder.cbDone.setOnCheckedChangeListener(null);
-            holder.cbDone.setChecked(task.isDoneToday());
+            holder.cbDone.setChecked(task.doneToday);
             holder.cbDone.setOnCheckedChangeListener((button, checked) -> {
-                Transitions.pop(button);
+                Animations.pop(button);
                 onDoneChange.accept(task, checked);
             });
             holder.swActive.setOnCheckedChangeListener(null);
-            holder.swActive.setChecked(task.isActive());
+            holder.swActive.setChecked(task.active);
             holder.swActive.setOnCheckedChangeListener((button, checked) -> onActiveChange.accept(task, checked));
             holder.itemView.setOnClickListener(e -> onTaskClick.accept(task));
         } else {
@@ -115,18 +115,18 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
     }
 
     private static void showState(TaskViewHolder holder, Task task, boolean animate) {
-        boolean struck = task.isActive() && task.isDoneToday();
+        boolean struck = task.active && task.doneToday;
         int flags = holder.tvTaskTitle.getPaintFlags();
         holder.tvTaskTitle.setPaintFlags(struck
                 ? flags | Paint.STRIKE_THRU_TEXT_FLAG
                 : flags & ~Paint.STRIKE_THRU_TEXT_FLAG);
-        float alpha = !task.isActive() ? INACTIVE_ALPHA : task.isDoneToday() ? DONE_ALPHA : 1f;
+        float alpha = !task.active ? INACTIVE_ALPHA : task.doneToday ? DONE_ALPHA : 1f;
         if (animate)
             holder.taskTexts.animate().alpha(alpha).setDuration(FADE_MS).start();
         else
             holder.taskTexts.setAlpha(alpha);
-        holder.cbDone.setEnabled(task.isActive());
-        holder.cbDone.setAlpha(task.isActive() ? 1f : INACTIVE_ALPHA);
+        holder.cbDone.setEnabled(task.active);
+        holder.cbDone.setAlpha(task.active ? 1f : INACTIVE_ALPHA);
     }
 
     @Override

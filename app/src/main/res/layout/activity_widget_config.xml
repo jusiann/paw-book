@@ -1,46 +1,67 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
     tools:context=".view.pet.PetWidgetConfigActivity">
 
-    <TextView
+    <!-- HEADER -->
+    <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/screen_padding"
-        android:layout_marginTop="@dimen/space_xl"
-        android:text="@string/widget_config_title"
-        android:textAppearance="@style/TextAppearance.PawBook.Display" />
+        android:background="@android:color/transparent"
+        app:elevation="0dp"
+        app:liftOnScroll="false">
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/screen_padding"
-        android:layout_marginTop="2dp"
-        android:text="@string/widget_config_hint"
-        android:textAppearance="@style/TextAppearance.PawBook.Body" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            app:layout_scrollFlags="scroll|enterAlways">
 
-    <TextView
-        android:id="@+id/tvEmpty"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/screen_padding"
-        android:layout_marginTop="@dimen/space_l"
-        android:text="@string/widget_config_empty"
-        android:textAppearance="@style/TextAppearance.PawBook.Caption"
-        android:visibility="gone" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/screen_padding"
+                android:layout_marginTop="@dimen/space_xl"
+                android:text="@string/widget_config_title"
+                android:textAppearance="@style/TextAppearance.PawBook.Display" />
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvPets"
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/screen_padding"
+                android:layout_marginTop="2dp"
+                android:text="@string/widget_config_hint"
+                android:textAppearance="@style/TextAppearance.PawBook.Body" />
+        </LinearLayout>
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="@dimen/space_m"
-        android:layout_weight="1"
-        android:clipToPadding="false"
-        android:paddingHorizontal="@dimen/grid_padding"
-        android:paddingBottom="@dimen/space_l"
-        tools:listitem="@layout/item_pet_row" />
-</LinearLayout>
+        android:layout_height="match_parent"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+        <TextView
+            android:id="@+id/tvEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/screen_padding"
+            android:layout_marginTop="@dimen/space_l"
+            android:text="@string/widget_config_empty"
+            android:textAppearance="@style/TextAppearance.PawBook.Caption"
+            android:visibility="gone" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvPets"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:paddingTop="@dimen/space_m"
+            android:clipToPadding="false"
+            android:paddingHorizontal="@dimen/grid_padding"
+            android:paddingBottom="@dimen/space_l"
+            tools:listitem="@layout/item_pet_row" />
+    </FrameLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

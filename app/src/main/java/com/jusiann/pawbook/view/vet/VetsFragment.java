@@ -4,6 +4,8 @@ import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.location.Address;
+import android.location.Geocoder;
 import android.location.Location;
 import android.location.LocationManager;
 import android.net.Uri;
@@ -11,14 +13,16 @@ import android.os.Bundle;
 import android.os.CancellationSignal;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.content.ContextCompat;
 import androidx.core.location.LocationManagerCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -28,16 +32,22 @@ import com.google.android.material.button.MaterialButton;
 import com.jusiann.pawbook.R;
 import com.jusiann.pawbook.controller.VetController;
 import com.jusiann.pawbook.model.Vet;
-import com.jusiann.pawbook.util.PlaceNames;
-import com.jusiann.pawbook.util.Transitions;
-import com.jusiann.pawbook.view.common.TabFragment;
+import com.jusiann.pawbook.util.Animations;
+import com.jusiann.pawbook.view.TabFragment;
 
+import java.io.IOException;
+import java.text.DecimalFormat;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
 
 public class VetsFragment extends TabFragment {
     private static final long LOCATION_TIMEOUT_MS = 15000;
     private static boolean askedPrecise;
+    // Sekme değişince son sonuç kaybolmasın
+    private static List<Vet> lastVets;
+    private static String lastPlace;
 
     private View stateCard;
     private View stateSpace;
@@ -76,16 +86,40 @@ public class VetsFragment extends TabFragment {
         vetController = new VetController();
         locationManager = (LocationManager) requireContext().getSystemService(Context.LOCATION_SERVICE);
 
-        bindViews(view);
+        stateCard = view.findViewById(R.id.stateCard);
+        stateSpace = view.findViewById(R.id.stateSpace);
+        pbLoading = view.findViewById(R.id.pbLoading);
+        tvState = view.findViewById(R.id.tvState);
+        btnAction = view.findViewById(R.id.btnAction);
+        rvVets = view.findViewById(R.id.rvVets);
+        tvSubtitle = view.findViewById(R.id.tvSubtitle);
+        tvLocation = view.findViewById(R.id.tvLocation);
+        btnLocate = view.findViewById(R.id.btnLocate);
+
+        btnLocate.setOnClickListener(e -> findMine());
         adapter = new VetAdapter(this::openMap);
         rvVets.setLayoutManager(new LinearLayoutManager(requireContext()));
         rvVets.setAdapter(adapter);
 
-        Transitions.revealOnce(this, rvVets, view.findViewById(R.id.tvTitle), tvSubtitle, stateCard);
-        // Hiçbir şey kendiliğinden aranmaz; kullanıcı "Konumumu bul"a basana kadar boş durum görünür
-        showIdle();
+        Animations.revealOnce(this, rvVets, view.findViewById(R.id.tvTitle), tvSubtitle, stateCard);
+
+        // Kullanıcı butona basmadan arama yapılmaz
+        if (lastVets == null) {
+            showIdle();
+        } else {
+            setLocationText(lastPlace);
+            showVets(lastVets);
+        }
     }
 
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        cancelLocationRequest();
+        searchId++;
+    }
+
+    // ACTIONS
     // Yalnızca yaklaşık konum verilmişse bir kez hassas konum istenir
     private void findMine() {
         if (!hasPermission() || (!isGranted(Manifest.permission.ACCESS_FINE_LOCATION) && !askedPrecise)) {
@@ -100,6 +134,7 @@ public class VetsFragment extends TabFragment {
     private void stop() {
         cancelLocationRequest();
         searchId++;
+        lastVets = null;
         showIdle();
     }
 
@@ -107,26 +142,6 @@ public class VetsFragment extends TabFragment {
         showLoading(R.string.vets_locating);
         permissionLauncher.launch(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,
                 Manifest.permission.ACCESS_COARSE_LOCATION});
-    }
-
-    private void bindViews(View view) {
-        stateCard = view.findViewById(R.id.stateCard);
-        stateSpace = view.findViewById(R.id.stateSpace);
-        pbLoading = view.findViewById(R.id.pbLoading);
-        tvState = view.findViewById(R.id.tvState);
-        btnAction = view.findViewById(R.id.btnAction);
-        rvVets = view.findViewById(R.id.rvVets);
-        tvSubtitle = view.findViewById(R.id.tvSubtitle);
-        tvLocation = view.findViewById(R.id.tvLocation);
-        btnLocate = view.findViewById(R.id.btnLocate);
-        btnLocate.setOnClickListener(e -> findMine());
-    }
-
-    @Override
-    public void onDestroyView() {
-        super.onDestroyView();
-        cancelLocationRequest();
-        searchId++;
     }
 
     // LOCATION
@@ -146,7 +161,7 @@ public class VetsFragment extends TabFragment {
         searchId++;
         tvSubtitle.setText(R.string.vets_subtitle);
         setLocationText(getString(R.string.vets_locating));
-        // Hassas konum verildiyse GPS tercih edilir (yaklaşık konum yüzlerce metre şaşabilir)
+        // Hassas konum varsa GPS kullanılır
         boolean precise = isGranted(Manifest.permission.ACCESS_FINE_LOCATION)
                 && locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER);
         String provider = precise || !locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
@@ -203,10 +218,16 @@ public class VetsFragment extends TabFragment {
     // SEARCH
     private void search(Location location) {
         int id = searchId;
-        PlaceNames.describe(requireContext(), location, name -> {
-            if (id == searchId && isViewAlive())
-                setLocationText(name);
-        });
+        Geocoder geocoder = new Geocoder(requireContext(), Locale.getDefault());
+        new Thread(() -> {
+            String name = placeName(geocoder, location);
+            handler.post(() -> {
+                if (id == searchId && isViewAlive()) {
+                    lastPlace = name;
+                    setLocationText(name);
+                }
+            });
+        }).start();
         showLoading(R.string.vets_searching);
         vetController.findNearby(location.getLatitude(), location.getLongitude(), vets -> {
             if (id == searchId && isViewAlive())
@@ -215,6 +236,30 @@ public class VetsFragment extends TabFragment {
             if (id == searchId && isViewAlive())
                 showMessage(R.string.vets_error, true);
         });
+    }
+
+    // Mahalle, ilçe ve il adı; bulunamazsa koordinat yazılır
+    @SuppressWarnings("deprecation")
+    private static String placeName(Geocoder geocoder, Location location) {
+        String fallback = String.format(Locale.getDefault(), "%.4f, %.4f", location.getLatitude(), location.getLongitude());
+        List<Address> addresses;
+        try {
+            addresses = geocoder.getFromLocation(location.getLatitude(), location.getLongitude(), 1);
+        } catch (IOException | IllegalArgumentException e) {
+            return fallback;
+        }
+        if (addresses == null || addresses.isEmpty())
+            return fallback;
+        Address address = addresses.get(0);
+        String[] candidates = {
+                address.getSubLocality() != null ? address.getSubLocality() : address.getThoroughfare(),
+                address.getSubAdminArea() != null ? address.getSubAdminArea() : address.getLocality(),
+                address.getAdminArea()};
+        List<String> parts = new ArrayList<>();
+        for (String part : candidates)
+            if (part != null && !part.isEmpty() && !parts.contains(part))
+                parts.add(part);
+        return parts.isEmpty() ? fallback : String.join(", ", parts);
     }
 
     private void setLocationText(String place) {
@@ -226,6 +271,7 @@ public class VetsFragment extends TabFragment {
             showMessage(R.string.vets_empty, true);
             return;
         }
+        lastVets = vets;
         adapter.setVets(vets);
         stateCard.setVisibility(View.GONE);
         stateSpace.setVisibility(View.GONE);
@@ -234,9 +280,9 @@ public class VetsFragment extends TabFragment {
     }
 
     private void openMap(Vet vet) {
-        String label = vet.getName().isEmpty() ? getString(R.string.vets_unnamed) : vet.getName();
-        Uri uri = Uri.parse(String.format(Locale.ROOT, "geo:%f,%f?q=%f,%f(%s)", vet.getLatitude(),
-                vet.getLongitude(), vet.getLatitude(), vet.getLongitude(), Uri.encode(label)));
+        String label = vet.name.isEmpty() ? getString(R.string.vets_unnamed) : vet.name;
+        Uri uri = Uri.parse(String.format(Locale.ROOT, "geo:%f,%f?q=%f,%f(%s)", vet.latitude,
+                vet.longitude, vet.latitude, vet.longitude, Uri.encode(label)));
         Intent intent = new Intent(Intent.ACTION_VIEW, uri);
         if (intent.resolveActivity(requireContext().getPackageManager()) != null)
             startActivity(intent);
@@ -277,6 +323,68 @@ public class VetsFragment extends TabFragment {
         if (buttonRes != 0) {
             btnAction.setText(buttonRes);
             btnAction.setOnClickListener(e -> action.run());
+        }
+    }
+
+    static class VetAdapter extends RecyclerView.Adapter<VetAdapter.VetViewHolder> {
+        private static final int METERS_PER_KM = 1000;
+
+        private final List<Vet> vets = new ArrayList<>();
+        private final Consumer<Vet> onOpenMap;
+
+        public VetAdapter(Consumer<Vet> onOpenMap) {
+            this.onOpenMap = onOpenMap;
+        }
+
+        public void setVets(List<Vet> newVets) {
+            vets.clear();
+            vets.addAll(newVets);
+            notifyDataSetChanged();
+        }
+
+        @NonNull
+        @Override
+        public VetViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_vet, parent, false);
+            return new VetViewHolder(view);
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull VetViewHolder holder, int position) {
+            Vet vet = vets.get(position);
+            Context context = holder.itemView.getContext();
+            holder.tvVetName.setText(vet.name.isEmpty() ? context.getString(R.string.vets_unnamed) : vet.name);
+            holder.tvVetAddress.setText(vet.address);
+            holder.tvVetAddress.setVisibility(vet.address.isEmpty() ? View.GONE : View.VISIBLE);
+            holder.tvDistance.setText(formatDistance(context, vet.distanceMeters));
+            holder.btnMap.setOnClickListener(e -> onOpenMap.accept(vet));
+            holder.itemView.setOnClickListener(e -> onOpenMap.accept(vet));
+        }
+
+        private static String formatDistance(Context context, float meters) {
+            if (meters < METERS_PER_KM)
+                return context.getString(R.string.distance_m, Math.round(meters));
+            return context.getString(R.string.distance_km, new DecimalFormat("0.0").format(meters / METERS_PER_KM));
+        }
+
+        @Override
+        public int getItemCount() {
+            return vets.size();
+        }
+
+        static class VetViewHolder extends RecyclerView.ViewHolder {
+            final TextView tvVetName;
+            final TextView tvVetAddress;
+            final TextView tvDistance;
+            final MaterialButton btnMap;
+
+            VetViewHolder(View itemView) {
+                super(itemView);
+                tvVetName = itemView.findViewById(R.id.tvVetName);
+                tvVetAddress = itemView.findViewById(R.id.tvVetAddress);
+                tvDistance = itemView.findViewById(R.id.tvDistance);
+                btnMap = itemView.findViewById(R.id.btnMap);
+            }
         }
     }
 }

@@ -9,7 +9,6 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Spinner;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.annotation.NonNull;
@@ -24,12 +23,13 @@ import com.jusiann.pawbook.data.AppSettings;
 import com.jusiann.pawbook.model.User;
 import com.jusiann.pawbook.notification.NotificationReceiver;
 import com.jusiann.pawbook.notification.NotificationScheduler;
+import com.jusiann.pawbook.util.AppToast;
 import com.jusiann.pawbook.util.AppDialog;
 import com.jusiann.pawbook.util.Language;
-import com.jusiann.pawbook.util.Transitions;
+import com.jusiann.pawbook.util.Animations;
 import com.jusiann.pawbook.view.auth.LoginActivity;
-import com.jusiann.pawbook.view.common.SegmentedSwitch;
-import com.jusiann.pawbook.view.common.TabFragment;
+import com.jusiann.pawbook.view.SegmentedSwitch;
+import com.jusiann.pawbook.view.TabFragment;
 import com.jusiann.pawbook.widget.PetWidgetProvider;
 
 public class SettingsFragment extends TabFragment {
@@ -49,7 +49,7 @@ public class SettingsFragment extends TabFragment {
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
                 if (!granted && isViewAlive()) {
                     swNotifications.setChecked(false);
-                    Toast.makeText(requireContext(), R.string.settings_notifications_denied, Toast.LENGTH_LONG).show();
+                    AppToast.show(requireContext(), R.drawable.ic_notification, R.string.settings_notifications_denied);
                 }
             });
 
@@ -63,13 +63,6 @@ public class SettingsFragment extends TabFragment {
         authController = new AuthController(requireContext());
         settings = new AppSettings(requireContext());
 
-        bindViews(view);
-        showSettings();
-        setupListeners();
-        Transitions.revealOnce(this, null, view.findViewById(R.id.settingsContent));
-    }
-
-    private void bindViews(View view) {
         tvUserName = view.findViewById(R.id.tvUserName);
         tvUserEmail = view.findViewById(R.id.tvUserEmail);
         spWarnDays = view.findViewById(R.id.spWarnDays);
@@ -78,13 +71,36 @@ public class SettingsFragment extends TabFragment {
         tvNotificationsHint = view.findViewById(R.id.tvNotificationsHint);
         rowLanguage = view.findViewById(R.id.rowLanguage);
         btnLogout = view.findViewById(R.id.btnLogout);
+
+        showSettings();
+        spWarnDays.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                int days = AppSettings.WARN_DAYS_OPTIONS[position];
+                if (days == settings.getWarnDays())
+                    return;
+                settings.setWarnDays(days);
+                resyncNotifications();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
+        themeSwitch.setOnChanged(index -> themeSwitch.postDelayed(
+                () -> settings.setThemeMode(AppSettings.THEME_OPTIONS[index]), SegmentedSwitch.SLIDE_MS));
+        swNotifications.setOnCheckedChangeListener((button, checked) -> setNotifications(checked));
+        rowLanguage.setOnClickListener(e -> Language.toggle());
+        btnLogout.setOnClickListener(e -> confirmLogout());
+        Animations.revealOnce(this, null, view.findViewById(R.id.settingsContent));
     }
 
+    // DATA
     private void showSettings() {
         User user = authController.getCurrentUser();
         if (user != null) {
-            tvUserName.setText(user.getDisplayName());
-            tvUserEmail.setText(user.getEmail());
+            tvUserName.setText(user.isGuest() ? getString(R.string.guest_name) : user.getDisplayName());
+            tvUserEmail.setText(user.isGuest() ? getString(R.string.guest_account) : user.email);
         }
 
         int[] options = AppSettings.WARN_DAYS_OPTIONS;
@@ -106,28 +122,6 @@ public class SettingsFragment extends TabFragment {
                 themeSwitch.setSelectedIndex(i);
 
         swNotifications.setChecked(settings.isNotificationsEnabled() && NotificationReceiver.hasPermission(requireContext()));
-    }
-
-    private void setupListeners() {
-        spWarnDays.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                int days = AppSettings.WARN_DAYS_OPTIONS[position];
-                if (days == settings.getWarnDays())
-                    return;
-                settings.setWarnDays(days);
-                resyncNotifications();
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {
-            }
-        });
-        themeSwitch.setOnChanged(index -> themeSwitch.postDelayed(
-                () -> settings.setThemeMode(AppSettings.THEME_OPTIONS[index]), SegmentedSwitch.SLIDE_MS));
-        swNotifications.setOnCheckedChangeListener((button, checked) -> setNotifications(checked));
-        rowLanguage.setOnClickListener(e -> Language.toggle());
-        btnLogout.setOnClickListener(e -> confirmLogout());
     }
 
     // NOTIFICATIONS
@@ -152,7 +146,9 @@ public class SettingsFragment extends TabFragment {
 
     // SIGN OUT
     private void confirmLogout() {
-        AppDialog.confirm(requireActivity(), R.drawable.ic_logout, R.string.logout_title, R.string.logout_message,
+        User user = authController.getCurrentUser();
+        int message = user != null && user.isGuest() ? R.string.logout_message_guest : R.string.logout_message;
+        AppDialog.confirm(requireActivity(), R.drawable.ic_logout, R.string.logout_title, message,
                 R.string.btn_logout, this::logout);
     }
 
@@ -160,12 +156,12 @@ public class SettingsFragment extends TabFragment {
         btnLogout.setEnabled(false);
         Context app = requireContext().getApplicationContext();
         authController.logout(() -> {
-            Toast.makeText(app, R.string.logout_done, Toast.LENGTH_SHORT).show();
+            AppToast.show(app, R.drawable.ic_logout, R.string.logout_done);
             if (getActivity() == null)
                 return;
             Intent intent = new Intent(app, LoginActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            Transitions.startWithFade(getActivity(), intent);
+            Animations.startWithFade(getActivity(), intent);
         });
     }
 }

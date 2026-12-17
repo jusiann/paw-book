@@ -6,10 +6,11 @@ import com.jusiann.pawbook.data.LocalDatabase;
 import com.jusiann.pawbook.data.SessionStore;
 import com.jusiann.pawbook.data.SupabaseClient;
 import com.jusiann.pawbook.data.SupabaseClient.Response;
+import com.jusiann.pawbook.model.Memory;
+import com.jusiann.pawbook.model.Pet;
 import com.jusiann.pawbook.model.User;
 import com.jusiann.pawbook.notification.NotificationScheduler;
 import com.jusiann.pawbook.util.ErrorMessages;
-import com.jusiann.pawbook.util.PetPhotos;
 import com.jusiann.pawbook.util.Photos;
 import com.jusiann.pawbook.widget.PetWidgetProvider;
 
@@ -25,14 +26,12 @@ public class AuthController extends BaseController {
     private static final long DEFAULT_EXPIRES_IN_SECONDS = 3600;
     private static final Object REFRESH_LOCK = new Object();
     private final SessionStore session;
-    private final LocalDatabase database;
     private final NotificationScheduler reminders;
     private final Context context;
 
     public AuthController(Context context) {
         this.context = context.getApplicationContext();
         session = new SessionStore(context);
-        database = LocalDatabase.getInstance(context);
         reminders = new NotificationScheduler(context);
     }
 
@@ -56,7 +55,7 @@ public class AuthController extends BaseController {
                 JSONObject json = new JSONObject(response.body);
                 boolean loggedIn = json.has("access_token");
                 if (loggedIn)
-                    startSession(json);
+                    saveSession(json);
                 runOnMain(() -> onSuccess.accept(loggedIn));
             } catch (IOException | JSONException e) {
                 runOnMain(() -> onError.accept(ErrorMessages.of(e)));
@@ -76,7 +75,7 @@ public class AuthController extends BaseController {
                     runOnMain(() -> onError.accept(ErrorMessages.of(response)));
                     return;
                 }
-                startSession(new JSONObject(response.body));
+                saveSession(new JSONObject(response.body));
                 runOnMain(onSuccess);
             } catch (IOException | JSONException e) {
                 runOnMain(() -> onError.accept(ErrorMessages.of(e)));
@@ -84,12 +83,17 @@ public class AuthController extends BaseController {
         });
     }
 
+    // GUEST
+    public void loginAsGuest() {
+        session.saveGuest();
+    }
+
     // RESTORE SESSION
     public void restoreSession(Consumer<Boolean> onResult) {
         runInBackground(() -> {
             boolean loggedIn;
             try {
-                loggedIn = getValidToken() != null;
+                loggedIn = session.isGuest() || getValidToken() != null;
             } catch (IOException e) {
                 loggedIn = session.hasSession();
             } catch (JSONException e) {
@@ -104,31 +108,41 @@ public class AuthController extends BaseController {
     public void logout(Runnable onDone) {
         runInBackground(() -> {
             try {
-                if (session.hasSession())
+                if (session.hasSession() && !session.isGuest())
                     SupabaseClient.request("POST", SupabaseClient.AUTH_LOGOUT, null, session.getAccessToken());
             } catch (IOException ignored) { }
             reminders.cancelAll();
+            // Alarmlar iptal edildikten sonra silinir, yoksa iptal dosyayı yeniden açar
+            if (session.isGuest())
+                deleteGuestData();
             session.clear();
-            session.clearDataOwner();
-            database.clear();
-            Photos.deleteAll(context);
-            PetPhotos.deleteAll(context);
             PetWidgetProvider.updateAll(context);
             runOnMain(onDone);
         });
     }
 
+    // Misafir çıkınca veri geri gelmez: fotoğraflar ve SQLite dosyası silinir
+    private void deleteGuestData() {
+        LocalDatabase database = LocalDatabase.getInstance(context);
+        for (Pet pet : database.getPets()) {
+            for (Memory memory : database.getMemories(pet.id))
+                Photos.delete(memory.photoPath);
+            Photos.removePetPhoto(context, pet.id);
+        }
+        LocalDatabase.deleteCurrent(context);
+    }
+
     // TOKEN
     String getValidToken() throws IOException, JSONException {
         synchronized (REFRESH_LOCK) {
-            if (!session.hasSession())
+            if (!session.hasSession() || session.isGuest())
                 return null;
             if (!session.isAccessTokenExpired())
                 return session.getAccessToken();
 
             JSONObject body = new JSONObject().put("refresh_token", session.getRefreshToken());
             Response response = SupabaseClient.request("POST", SupabaseClient.AUTH_REFRESH, body.toString(), null);
-            // Yalnızca anahtar gerçekten geçersizse çıkış yaptır; 429 gibi geçici hatalar oturumu silmez
+            // Yalnızca 400/401'de çıkış; 429 gibi geçici hatalar oturumu silmez
             if (response.code == HttpURLConnection.HTTP_BAD_REQUEST || response.code == HttpURLConnection.HTTP_UNAUTHORIZED) {
                 session.clear();
                 return null;
@@ -141,18 +155,6 @@ public class AuthController extends BaseController {
     }
 
     // SESSION
-    private void startSession(JSONObject json) throws JSONException {
-        String userId = json.getJSONObject("user").getString("id");
-        if (!userId.equals(session.getDataOwnerId())) {
-            reminders.cancelAll();
-            database.clear();
-            Photos.deleteAll(context);
-            PetPhotos.deleteAll(context);
-            session.setDataOwnerId(userId);
-        }
-        saveSession(json);
-    }
-
     private void saveSession(JSONObject json) throws JSONException {
         JSONObject userJson = json.getJSONObject("user");
         JSONObject metadata = userJson.optJSONObject("user_metadata");

@@ -67,7 +67,7 @@ public final class Dates {
     }
 
     public static String formatCountdown(Context context, Event event) {
-        if (event.isDone())
+        if (event.done)
             return context.getString(R.string.event_done);
         int days = (int) event.getDaysUntil();
         if (days == 0)

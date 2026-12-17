@@ -37,6 +37,10 @@ public class EventController extends DataController {
         runInBackground(() -> {
             List<Event> cached = database.getEvents();
             runOnMain(() -> onLoaded.accept(cached));
+            if (isGuest()) {
+                runOnMain(onSynced);
+                return;
+            }
             try {
                 Response response = send("GET", SupabaseClient.EVENTS + "?select=*&order=date_time.asc", null, onError);
                 if (response == null)
@@ -66,11 +70,22 @@ public class EventController extends DataController {
         });
     }
 
-    // SAVE
+    // SAVE AND UPDATE
     public void saveEvent(Event event, Runnable onSaved, IntConsumer onError) {
         runInBackground(() -> {
             try {
-                if (save(event, onError) != null)
+                if (post(event, onError) != null)
+                    runOnMain(onSaved);
+            } catch (IOException | JSONException e) {
+                runOnMain(() -> onError.accept(ErrorMessages.of(e)));
+            }
+        });
+    }
+
+    public void updateEvent(Event event, Runnable onSaved, IntConsumer onError) {
+        runInBackground(() -> {
+            try {
+                if (patch(event, onError) != null)
                     runOnMain(onSaved);
             } catch (IOException | JSONException e) {
                 runOnMain(() -> onError.accept(ErrorMessages.of(e)));
@@ -82,13 +97,12 @@ public class EventController extends DataController {
     public void completeEvent(Event event, IntConsumer onCompleted, IntConsumer onError) {
         runInBackground(() -> {
             try {
-                Event current = database.getEvent(event.getId());
-                if (current == null || current.isDone())
+                Event current = database.getEvent(event.id);
+                if (current == null || current.done)
                     return;
-                // Sonraki olay önce kaydedilir: ikinci istek düşerse tekrar zinciri kopmaz
-                if (event.isRepeating() && save(event.nextRepeat(), onError) == null)
+                if (event.isRepeating() && post(event.nextRepeat(), onError) == null)
                     return;
-                if (save(event.markDone(), onError) == null)
+                if (patch(event.markDone(), onError) == null)
                     return;
                 int messageRes = event.isRepeating() ? R.string.event_completed_repeat : R.string.event_completed;
                 runOnMain(() -> onCompleted.accept(messageRes));
@@ -102,7 +116,7 @@ public class EventController extends DataController {
     public void deleteEvent(long id, Runnable onDeleted, IntConsumer onError) {
         runInBackground(() -> {
             try {
-                if (send("DELETE", SupabaseClient.EVENTS + "?id=eq." + id, null, onError) == null)
+                if (!isGuest() && send("DELETE", SupabaseClient.EVENTS + "?id=eq." + id, null, onError) == null)
                     return;
                 database.deleteEvent(id);
                 refreshWidgets();
@@ -114,14 +128,32 @@ public class EventController extends DataController {
         });
     }
 
-    private Event save(Event event, IntConsumer onError) throws IOException, JSONException {
-        Response response = event.isNew()
-                ? send("POST", SupabaseClient.EVENTS, toJson(event).toString(), onError)
-                : send("PATCH", SupabaseClient.EVENTS + "?id=eq." + event.getId(), toJson(event).toString(), onError);
-        if (response == null)
-            return null;
-        Event saved = fromJson(new JSONArray(response.body).getJSONObject(0));
-        database.saveEvent(saved);
+    private Event post(Event event, IntConsumer onError) throws IOException, JSONException {
+        if (isGuest())
+            return store(new Event(newLocalId(), event.petId, event.type, event.title, event.dateTime, event.note,
+                    event.done, event.repeatType, System.currentTimeMillis()), true);
+        Response response = send("POST", SupabaseClient.EVENTS, toJson(event).toString(), onError);
+        return response == null ? null : store(fromJson(new JSONArray(response.body).getJSONObject(0)), true);
+    }
+
+    private Event patch(Event event, IntConsumer onError) throws IOException, JSONException {
+        if (isGuest()) {
+            // Formdan gelen olayda oluşturma zamanı yok, kayıttakini koru
+            Event stored = database.getEvent(event.id);
+            long createdAt = stored != null ? stored.createdAt : System.currentTimeMillis();
+            return store(new Event(event.id, event.petId, event.type, event.title, event.dateTime, event.note,
+                    event.done, event.repeatType, createdAt), false);
+        }
+        Response response = send("PATCH", SupabaseClient.EVENTS + "?id=eq." + event.id, toJson(event).toString(), onError);
+        return response == null ? null : store(fromJson(new JSONArray(response.body).getJSONObject(0)), false);
+    }
+
+    // Kaydedilen olay (Supabase'ten dönen ya da misafirin) yerele yazılır
+    private Event store(Event saved, boolean isNew) {
+        if (isNew)
+            database.saveEvent(saved);
+        else
+            database.updateEvent(saved);
         refreshWidgets();
         reminders.syncEvent(saved);
         return saved;
@@ -130,13 +162,13 @@ public class EventController extends DataController {
     // JSON
     private static JSONObject toJson(Event event) throws JSONException {
         return new JSONObject()
-                .put("pet_id", event.getPetId())
-                .put("type", event.getType().name())
-                .put("title", event.getTitle())
-                .put("date_time", Instant.ofEpochMilli(event.getDateTime()).toString())
-                .put("note", event.getNote().isEmpty() ? JSONObject.NULL : event.getNote())
-                .put("done", event.isDone())
-                .put("repeat_type", event.getRepeatType().name());
+                .put("pet_id", event.petId)
+                .put("type", event.type.name())
+                .put("title", event.title)
+                .put("date_time", Instant.ofEpochMilli(event.dateTime).toString())
+                .put("note", event.note.isEmpty() ? JSONObject.NULL : event.note)
+                .put("done", event.done)
+                .put("repeat_type", event.repeatType.name());
     }
 
     private static Event fromJson(JSONObject json) throws JSONException {

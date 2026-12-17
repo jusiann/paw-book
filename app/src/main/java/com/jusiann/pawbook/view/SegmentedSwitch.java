@@ -1,4 +1,4 @@
-package com.jusiann.pawbook.view.common;
+package com.jusiann.pawbook.view;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
@@ -17,7 +17,7 @@ import com.jusiann.pawbook.R;
 
 import java.util.function.IntConsumer;
 
-public class SegmentedSwitch extends FrameLayout {
+public class    SegmentedSwitch extends FrameLayout {
     public static final long SLIDE_MS = 220;
 
     private final View thumb;

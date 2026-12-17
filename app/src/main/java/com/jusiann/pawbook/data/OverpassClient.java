@@ -4,7 +4,6 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
-import java.net.SocketTimeoutException;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -14,7 +13,7 @@ public final class OverpassClient {
     private static final String[] ENDPOINTS = {
             "https://overpass-api.de/api/interpreter?data=",
             "https://maps.mail.ru/osm/tools/overpass/api/interpreter?data="};
-    private static final String USER_AGENT = "PawBook-Android (ders projesi)";
+    private static final String USER_AGENT = "PawBook-Android";
     private static final int TIMEOUT_MS = 60000;
     private static final int MAX_RESULTS = 40;
     private static final int HTTP_TOO_MANY_REQUESTS = 429;
@@ -34,7 +33,7 @@ public final class OverpassClient {
         for (String endpoint : ENDPOINTS) {
             try {
                 return get(new URL(endpoint + encoded));
-            } catch (BusyException | SocketTimeoutException e) {
+            } catch (IOException e) {
                 lastError = e;
             }
         }

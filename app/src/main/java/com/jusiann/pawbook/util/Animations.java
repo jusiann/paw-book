@@ -3,11 +3,9 @@ package com.jusiann.pawbook.util;
 import android.app.Activity;
 import android.content.Intent;
 import android.view.View;
-import android.animation.ObjectAnimator;
 import android.view.animation.AnimationUtils;
 import android.view.animation.DecelerateInterpolator;
 import android.view.animation.OvershootInterpolator;
-import android.widget.ProgressBar;
 
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -19,21 +17,20 @@ import java.util.Set;
 import androidx.core.app.ActivityOptionsCompat;
 import androidx.core.util.Pair;
 
-public final class Transitions {
-    public static final String LOGO = "logo";
-    public static final String WORDMARK = "wordmark";
+public final class Animations {
+    private static final String LOGO = "logo";
+    private static final String WORDMARK = "wordmark";
 
     private static final long REVEAL_DURATION_MS = 320;
     private static final long REVEAL_DELAY_MS = 120;
     private static final long REVEAL_STAGGER_MS = 60;
     private static final int REVEAL_OFFSET_DP = 24;
-    private static final long PROGRESS_DURATION_MS = 450;
     private static final Set<String> REVEALED = new HashSet<>();
     private static final long POP_DURATION_MS = 260;
     private static final float POP_SCALE = 0.7f;
     private static final float POP_OVERSHOOT = 3f;
 
-    private Transitions() {
+    private Animations() {
     }
 
     @SuppressWarnings("unchecked")
@@ -78,12 +75,6 @@ public final class Transitions {
     }
 
     // SMALL EFFECTS
-    public static void animateProgress(ProgressBar bar, int to) {
-        ObjectAnimator.ofInt(bar, "progress", bar.getProgress(), to)
-                .setDuration(PROGRESS_DURATION_MS)
-                .start();
-    }
-
     public static void pop(View view) {
         view.setScaleX(POP_SCALE);
         view.setScaleY(POP_SCALE);
