@@ -46,7 +46,9 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
                 Task old = tasks.get(i);
                 Task task = newTasks.get(i);
                 tasks.set(i, task);
-                if (task.doneToday != old.doneToday || task.active != old.active)
+                if (task.hour != old.hour || task.minute != old.minute)
+                    notifyItemChanged(i);
+                else if (task.doneToday != old.doneToday || task.active != old.active)
                     notifyItemChanged(i, PAYLOAD_STATE);
             }
             return;
