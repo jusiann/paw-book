@@ -21,6 +21,7 @@ public final class SupabaseClient {
     public static final String AUTH_LOGOUT = "/auth/v1/logout";
     public static final String PETS = "/rest/v1/pets";
     public static final String EVENTS = "/rest/v1/events";
+    public static final String MEMORIES = "/rest/v1/memories";
 
     private static final String TAG = "SupabaseClient";
     private static final int TIMEOUT_MS = 15000;

@@ -238,7 +238,6 @@ public class VetsFragment extends TabFragment {
         });
     }
 
-    // Mahalle, ilçe ve il adı; bulunamazsa koordinat yazılır
     @SuppressWarnings("deprecation")
     private static String placeName(Geocoder geocoder, Location location) {
         String fallback = String.format(Locale.getDefault(), "%.4f, %.4f", location.getLatitude(), location.getLongitude());

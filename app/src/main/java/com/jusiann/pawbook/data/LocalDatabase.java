@@ -311,13 +311,21 @@ public class LocalDatabase extends SQLiteOpenHelper {
     }
 
     public boolean addMemory(Memory memory) {
-        ContentValues values = new ContentValues();
-        values.put(COL_PET_ID, memory.petId);
-        values.put(COL_PHOTO_PATH, memory.photoPath);
-        values.put(COL_NOTE, memory.note);
-        values.put(COL_DATE, memory.date);
-        long result = getWritableDatabase().insert(TABLE_MEMORIES, null, values);
-        return result != -1;
+        return getWritableDatabase().insert(TABLE_MEMORIES, null, toValues(memory)) != -1;
+    }
+
+    // Supabase'teki anılar o hayvanın yerel anılarının yerine geçer
+    public void replaceMemories(long petId, List<Memory> memories) {
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            db.delete(TABLE_MEMORIES, COL_PET_ID + " = ?", new String[]{String.valueOf(petId)});
+            for (Memory memory : memories)
+                db.insert(TABLE_MEMORIES, null, toValues(memory));
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
     }
 
     public void deleteMemory(long id) {
@@ -325,6 +333,18 @@ public class LocalDatabase extends SQLiteOpenHelper {
     }
 
     // MAPPING
+    // id 0 ise SQLite kendisi verir (misafir), değilse Supabase'in id'si kullanılır
+    private static ContentValues toValues(Memory memory) {
+        ContentValues values = new ContentValues();
+        if (memory.id != 0)
+            values.put(COL_ID, memory.id);
+        values.put(COL_PET_ID, memory.petId);
+        values.put(COL_PHOTO_PATH, memory.photoPath);
+        values.put(COL_NOTE, memory.note);
+        values.put(COL_DATE, memory.date);
+        return values;
+    }
+
     private static ContentValues toValues(Pet pet) {
         ContentValues values = new ContentValues();
         values.put(COL_ID, pet.id);

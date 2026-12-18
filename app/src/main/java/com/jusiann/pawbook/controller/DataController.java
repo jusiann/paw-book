@@ -55,14 +55,10 @@ abstract class DataController extends BaseController {
         }
         return response;
     }
-
-    // Misafirin kayıtları Supabase'e gitmez, yalnızca SQLite'a yazılır
     protected boolean isGuest() {
         User user = authController.getCurrentUser();
         return user != null && user.isGuest();
     }
-
-    // Misafirde id'yi sunucu değil telefon verir
     protected long newLocalId() {
         return System.currentTimeMillis();
     }

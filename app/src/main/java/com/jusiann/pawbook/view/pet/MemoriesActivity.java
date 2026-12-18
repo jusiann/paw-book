@@ -108,6 +108,9 @@ public class MemoriesActivity extends BaseActivity {
             memories.add(Math.min(index, memories.size()), memory);
             render();
         }, () -> petController.deleteMemory(memory, () -> {
+        }, messageRes -> {
+            showError(messageRes);
+            petController.loadMemories(petId, this::showMemories);
         }));
     }
 }

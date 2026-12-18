@@ -14,10 +14,12 @@ import android.media.ExifInterface;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Base64;
 import android.widget.ImageView;
 
 import androidx.core.content.FileProvider;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -33,6 +35,8 @@ public final class Photos {
     private static final String PET_DIR = "pets";
     private static final String TEMP_PREFIX = "tmp-";
     private static final String AUTHORITY_SUFFIX = ".fileprovider";
+    private static final int UPLOAD_PX = 800;
+    private static final int UPLOAD_QUALITY = 70;
     private static final ExecutorService DECODER = Executors.newSingleThreadExecutor();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
@@ -115,6 +119,27 @@ public final class Photos {
                     view.setImageBitmap(bitmap);
             });
         });
+    }
+
+    // SUPABASE COPY
+    // Supabase'e küçük bir kopya gider: uzun kenar en fazla 800 px, JPEG %70, base64 metin
+    public static String toBase64(String path) throws IOException {
+        Bitmap bitmap = load(path, UPLOAD_PX);
+        if (bitmap == null)
+            throw new IOException("Fotoğraf okunamadı");
+        float scale = Math.min(1f, UPLOAD_PX / (float) Math.max(bitmap.getWidth(), bitmap.getHeight()));
+        if (scale < 1f)
+            bitmap = Bitmap.createScaledBitmap(bitmap, Math.round(bitmap.getWidth() * scale),
+                    Math.round(bitmap.getHeight() * scale), true);
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        bitmap.compress(Bitmap.CompressFormat.JPEG, UPLOAD_QUALITY, output);
+        return Base64.encodeToString(output.toByteArray(), Base64.NO_WRAP);
+    }
+
+    public static void writeBase64(String data, File target) throws IOException {
+        try (OutputStream output = new FileOutputStream(target)) {
+            output.write(Base64.decode(data, Base64.DEFAULT));
+        }
     }
 
     public static void delete(String path) {

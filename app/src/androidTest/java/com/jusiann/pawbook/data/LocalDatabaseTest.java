@@ -135,4 +135,18 @@ public class LocalDatabaseTest {
         database.deleteMemory(memories.get(0).id);
         assertEquals(1, database.getMemories(1).size());
     }
+
+    @Test
+    public void replaceMemoriesKeepsSupabaseIdsAndOtherPets() {
+        database.addMemory(new Memory(0, 1, "/local.jpg", "", "2026-12-01"));
+        database.addMemory(new Memory(0, 2, "/other.jpg", "", "2026-12-01"));
+
+        database.replaceMemories(1, List.of(new Memory(42, 1, "/synced.jpg", "Not", "2026-12-05")));
+
+        List<Memory> memories = database.getMemories(1);
+        assertEquals(1, memories.size());
+        assertEquals(42, memories.get(0).id);
+        assertEquals("/synced.jpg", memories.get(0).photoPath);
+        assertEquals(1, database.getMemories(2).size());
+    }
 }
